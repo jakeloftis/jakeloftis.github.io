@@ -17,6 +17,7 @@ const galleryItems = [
   { url: "https://i.imgur.com/I3lwKD5.mp4", caption: null, type: "video" },
   { url: "https://i.imgur.com/GvG2NO5.mp4", caption: null, type: "video" },
   { url: "https://i.imgur.com/yPA4aX4.mp4", caption: null, type: "video" },
+  { url: "https://i.imgur.com/w5aDSis.mp4", caption: null, type: "video" },
 
   // Add more below, e.g.:
   // { url: "https://i.imgur.com/xxxxxxx.jpg", caption: null, type: "image" },
