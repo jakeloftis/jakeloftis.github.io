@@ -126,7 +126,7 @@
 <script type="module">
 // ===== CONFIG: paste your Supabase values here ==========================
 const SUPABASE_URL = 'https://syhvtvwzjyhykumuvkvm.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_hi5NMygeiikBYucgOxL7Jw_6q1DOoPi';   // publishable / anon key ONLY
+const SUPABASE_KEY = 'sb_publishable_hi5NMygeiikBYucgOxL7Jw_6q1DOoPi';   // publishable key (safe to be public)
 // League rule: does forgetting to pick a game count as a loss?
 const MISSED_PICK_IS_LOSS = true;
 // =========================================================================
@@ -290,7 +290,7 @@ function renderBoard() {
   const hot = [...rows].filter(r => r.streak[0] === 'W').sort((a, b) => parseInt(b.streak.slice(1)) - parseInt(a.streak.slice(1)))[0];
 
   let html = `<div class="tiles">
-    <div class="tile lead"><div class="k">${rows.filter(r => r.rank === 1).length > 1 ? 'Tied for the lead' : 'Leader'}</div>
+    <div class="tile lead"><div class="k">${anyResults && rows.filter(r => r.rank === 1).length > 1 ? 'Tied for the lead' : 'Leader'}</div>
       <div class="v">${anyResults ? rows.filter(r => r.rank === 1).map(r => esc(r.name)).join(' & ') : '—'}</div>
       <div class="s">${anyResults ? `${rec(lead.w, lead.l, lead.t)} · ${pct(lead.w, lead.l)}` : 'No games decided yet'}</div></div>
     <div class="tile"><div class="k">Week ${st.curWeek} leader</div>
