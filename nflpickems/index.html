@@ -93,9 +93,12 @@
   .team .ab { font-weight: 700; font-size: 16px; }
   .team .full { display: block; color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .team .sc { font-weight: 700; font-size: 18px; }
-  .team.picked { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
-  .team.picked.right { border-color: var(--win); box-shadow: 0 0 0 1px var(--win) inset; }
-  .team.picked.wrong { border-color: var(--loss); box-shadow: 0 0 0 1px var(--loss) inset; }
+  .team.picked { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold) inset, 0 0 12px color-mix(in srgb, var(--gold) 45%, transparent);
+                 background: color-mix(in srgb, var(--gold) 22%, var(--card2)); }
+  .team.picked .ab::after { content: " ★"; color: var(--gold); }
+  .team.picked.right { border-color: var(--win); box-shadow: 0 0 0 2px var(--win) inset; background: color-mix(in srgb, var(--win) 18%, var(--card2)); }
+  .team.picked.wrong { border-color: var(--loss); box-shadow: 0 0 0 2px var(--loss) inset; background: color-mix(in srgb, var(--loss) 18%, var(--card2)); }
+  .team.picked.right .ab::after, .team.picked.wrong .ab::after { content: none; }
   .team .mark { font-size: 12px; font-weight: 700; }
   .right .mark { color: var(--win); } .wrong .mark { color: var(--loss); }
   .team.loser .ab, .team.loser .sc { opacity: .55; }
