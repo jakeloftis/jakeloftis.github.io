@@ -149,7 +149,7 @@ const pct = (w, l) => w + l ? (w / (w + l)).toFixed(3).replace(/^0/, '') : '—'
 const rec = (w, l, t) => `${w}–${l}${t ? '–' + t : ''}`;
 
 const MESSAGES = {
-  bad_pin: 'Wrong PIN.', locked: 'Too many wrong PINs. Try again in 15 minutes.',
+  bad_pin: 'Wrong PIN. Try again.',
   bad_format: 'PIN must be 4–8 digits.', no_player: 'Player not found.',
   no_pin: 'Sign in again to set your PIN.', game_locked: 'That game has already started — picks are locked.',
   bad_team: 'Invalid team.', no_game: 'Game not found.',
@@ -455,15 +455,29 @@ function renderLogin() {
       <h3>Sign in to make picks</h3>
       <label for="pl">Name</label>
       <select id="pl"><option value="">Choose your name…</option>${opts}</select>
-      <label for="pin">PIN</label>
-      <input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="4–8 digits">
-      <div class="hint" id="pinhint"></div>
-      <button class="btn" id="go">Sign in</button>
+      <div id="pinbox" hidden>
+        <label for="pin" id="pinlabel">PIN</label>
+        <div class="hint" id="pinhint" style="margin:0 0 8px"></div>
+        <input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="4–8 digits">
+      </div>
+      <button class="btn" id="go" hidden>Sign in</button>
       <div class="err" id="err"></div>
     </div>`;
   $('pl').onchange = () => {
     const p = S.players.find(x => x.id === +$('pl').value);
-    $('pinhint').textContent = p && !p.pin_set ? 'First time? The PIN you type now becomes your PIN — remember it.' : '';
+    $('pinbox').hidden = $('go').hidden = !p;
+    $('err').textContent = ''; $('pin').value = '';
+    if (!p) return;
+    if (p.pin_set) {
+      $('pinlabel').textContent = 'Enter your PIN';
+      $('pinhint').textContent = `${p.name} already has a PIN. Enter it to sign in.`;
+      $('go').textContent = 'Sign in';
+    } else {
+      $('pinlabel').textContent = 'Create your PIN';
+      $('pinhint').textContent = `${p.name} doesn't have a PIN yet. Create one (4–8 digits) — you'll use it every time you sign in.`;
+      $('go').textContent = 'Create PIN & sign in';
+    }
+    $('pin').focus();
   };
   const go = async () => {
     const id = +$('pl').value, pin = $('pin').value.trim();
