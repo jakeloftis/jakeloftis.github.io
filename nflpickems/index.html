@@ -113,6 +113,23 @@
   .btn { margin-top: 16px; width: 100%; padding: 11px; border: 0; border-radius: 8px;
          background: var(--accent); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
   .err { color: var(--loss); font-size: 13px; margin-top: 10px; min-height: 1em; }
+  .pchips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; align-items: center; }
+  .pchip { display: inline-flex; align-items: center; border: 1px solid var(--line); background: var(--card);
+           color: var(--text); padding: 6px 12px; border-radius: 999px; cursor: pointer; font: inherit; font-size: 13px; }
+  .pchip.off { opacity: .45; text-decoration: line-through; }
+  .pchip .rec { color: var(--muted); margin-left: 6px; font-variant-numeric: tabular-nums; }
+  .board th, .board td { text-align: center; }
+  .board th:first-child, .board td:first-child { position: sticky; left: 0; z-index: 1; background: var(--card);
+           text-align: left; border-right: 1px solid var(--line); }
+  .board th .sub { display: block; font-weight: 400; text-transform: none; letter-spacing: 0; }
+  .board .gm small { display: block; color: var(--muted); font-size: 12px; }
+  .board .gm .live { color: var(--loss); font-weight: 600; }
+  .board td.cell { font-weight: 600; }
+  .board .p-mine { color: var(--gold); }
+  .board .p-live { color: var(--text); }
+  .board .p-live.up { color: var(--win); } .board .p-live.down { color: var(--loss); }
+  .board .split { color: var(--muted); font-size: 12px; text-align: right; }
+  .board tfoot td { font-weight: 700; border-top: 2px solid var(--line); border-bottom: 0; }
   .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: #333a44; color: #fff;
            padding: 10px 16px; border-radius: 8px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; }
   .toast.show { opacity: 1; }
@@ -138,7 +155,7 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const S = { players: [], games: [], myPicks: {}, allPicks: [], me: null,
-            tab: 'board', detail: null, week: null };
+            tab: 'board', detail: null, week: null, board: {}, hidden: new Set(loadHidden()) };
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c =>
@@ -160,6 +177,8 @@ function toast(msg) {
   clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2800);
 }
 function saveMe(me) { try { me ? localStorage.setItem('pickem-me', JSON.stringify(me)) : localStorage.removeItem('pickem-me'); } catch {} }
+function loadHidden() { try { return JSON.parse(localStorage.getItem('pickem-hidden')) || []; } catch { return []; } }
+function saveHidden() { try { localStorage.setItem('pickem-hidden', JSON.stringify([...S.hidden])); } catch {} }
 function loadMe() { try { return JSON.parse(localStorage.getItem('pickem-me')); } catch { return null; } }
 
 // ---------- data ----------
@@ -272,7 +291,7 @@ function render() {
   if (S.me) $('logout').onclick = () => { S.me = null; S.myPicks = {}; saveMe(null); render(); };
   else $('signin').onclick = () => { S.tab = 'picks'; render(); };
 
-  const tabs = [['board', 'Leaderboard'], ['picks', 'My picks'], ['everyone', 'Everyone']];
+  const tabs = [['board', 'Leaderboard'], ['picks', 'My picks'], ['overview', 'Overview']];
   $('tabs').innerHTML = tabs.map(([k, l]) => `<button data-tab="${k}" class="${S.tab === k ? 'on' : ''}">${l}</button>`).join('');
   $('tabs').querySelectorAll('button').forEach(b => b.onclick = () => { S.tab = b.dataset.tab; S.detail = null; render(); });
 
@@ -282,7 +301,7 @@ function render() {
   }
   if (S.tab === 'board') return S.detail ? renderPlayer(S.detail) : renderBoard();
   if (S.tab === 'picks') return S.me ? renderPicks() : renderLogin();
-  renderEveryone();
+  renderOverview();
 }
 
 // ---------- leaderboard ----------
@@ -424,19 +443,49 @@ function renderPlayer(id) {
       html += `<tr><td>Week ${w}</td><td class="num">${x.w}</td><td class="num">${x.l}</td><td class="num">${pct(x.w, x.l)}</td></tr>`; }
     html += `</tbody></table></div>`;
   }
-  const log = [...r.log].sort((a, b) => new Date(b.g.kickoff) - new Date(a.g.kickoff)).slice(0, 25);
-  if (log.length) {
-    html += `<h2>Recent picks</h2><div class="scroll"><table><thead><tr><th>Game</th><th>Pick</th><th class="num">Score</th><th class="num">Result</th></tr></thead><tbody>`;
-    for (const e of log) {
-      const cls = { W: 'p-right', L: 'p-wrong' }[e.res] || 'p-none';
-      const label = { W: '✓ Win', L: '✗ Loss', T: 'Tie', live: 'Live' }[e.res];
-      html += `<tr><td>Wk ${e.g.week} · ${esc(e.g.away_abbr)} @ ${esc(e.g.home_abbr)}</td><td>${e.pk ? esc(e.pk) : '<span class="p-none">missed</span>'}</td>
-        <td class="num">${e.g.away_score ?? ''}–${e.g.home_score ?? ''}</td><td class="num ${cls}">${label}</td></tr>`;
-    }
-    html += `</tbody></table></div><p class="hint">Picks for games that haven't started stay private until kickoff.</p>`;
-  }
+  html += `<h2>Week ${S.week} picks</h2>` + weekChips() + `<div id="pweek"><div class="empty">Loading…</div></div>`;
   $('app').innerHTML = html;
   $('back').onclick = () => { S.detail = null; render(); };
+  bindWeekChips();
+  const week = S.week;
+  const fill = () => { if (S.detail === id && S.week === week && $('pweek')) $('pweek').innerHTML = playerWeekTable(r, week); };
+  if (S.board[week]) fill();
+  else loadBoard(week).then(fill).catch(e => { if ($('pweek')) $('pweek').innerHTML = `<div class="empty">Couldn't load picks.<br><small>${esc(e.message || e)}</small></div>`; });
+}
+
+// Every game of the week for one player. Teams stay hidden until kickoff.
+function playerWeekTable(r, week) {
+  const games = S.games.filter(g => g.week === week);
+  if (!games.length) return `<div class="empty">No games this week.</div>`;
+  const picks = {};
+  for (const k of S.board[week]) if (k.player_id === r.id) picks[k.game_id] = k;
+  let html = `<div class="scroll"><table><thead><tr><th>Game</th><th>Status</th><th>Pick</th><th class="num">Result</th></tr></thead><tbody>`;
+  for (const g of games) {
+    const k = picks[g.id], d = new Date(g.kickoff), lk = locked(g);
+    const mine = S.me?.id === r.id ? S.myPicks[g.id] : null;
+    let status, pickTxt, result = '<span class="p-none">—</span>';
+    if (g.state === 'post') status = `Final · ${g.away_score}–${g.home_score}`;
+    else if (g.state === 'in') status = `<span class="down">● ${esc(g.status_detail || 'Live')}</span> · ${g.away_score ?? 0}–${g.home_score ?? 0}`;
+    else status = d.toLocaleDateString(undefined, { weekday: 'short' }) + ' ' + d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+
+    if (!lk) {
+      pickTxt = mine ? `<span style="color:var(--gold);font-weight:700">${esc(mine)}</span> <span class="p-none">(only you see this)</span>`
+              : k ? '🔒 Picked' : '<span class="p-none">Not picked yet</span>';
+    } else if (k?.pick) {
+      pickTxt = `<b>${esc(k.pick)}</b>`;
+      if (g.winner === 'TIE') result = 'Tie';
+      else if (g.winner) result = g.winner === k.pick ? '<span class="p-right">✓ Win</span>' : '<span class="p-wrong">✗ Loss</span>';
+      else if (g.state === 'in') {
+        const a = k.pick === g.home_abbr ? g.home_score : g.away_score, b = k.pick === g.home_abbr ? g.away_score : g.home_score;
+        result = (a ?? 0) > (b ?? 0) ? '<span class="up">Winning</span>' : (a ?? 0) < (b ?? 0) ? '<span class="down">Losing</span>' : 'Tied';
+      }
+    } else {
+      pickTxt = g.winner ? '<span class="p-wrong">missed</span>' : '<span class="p-none">no pick</span>';
+      if (g.winner && MISSED_PICK_IS_LOSS && g.winner !== 'TIE') result = '<span class="p-wrong">✗ Loss</span>';
+    }
+    html += `<tr><td>${esc(g.away_abbr)} @ ${esc(g.home_abbr)}</td><td>${status}</td><td>${pickTxt}</td><td class="num">${result}</td></tr>`;
+  }
+  return html + `</tbody></table></div><p class="hint">🔒 Picked = they've made a pick; the team is revealed at kickoff.</p>`;
 }
 
 // ---------- my picks ----------
@@ -544,43 +593,101 @@ async function pick(gameId, team) {
   }
 }
 
-// ---------- everyone ----------
-function renderEveryone() {
-  const games = S.games.filter(g => g.week === S.week && locked(g));
-  const hidden = S.games.filter(g => g.week === S.week && !locked(g)).length;
-  const byKey = {};
-  for (const p of S.allPicks) byKey[p.game_id + ':' + p.player_id] = p.pick;
-  const tally = Object.fromEntries(S.players.map(p => [p.id, { w: 0, l: 0 }]));
+// ---------- overview ----------
+async function loadBoard(week) {
+  const { data, error } = await sb.rpc('get_week_board', { p_week: week });
+  if (error) throw error;
+  S.board[week] = data;
+}
 
-  let html = weekChips();
-  if (!games.length) html += `<div class="empty">Picks show up here once each game kicks off.</div>`;
-  else {
-    html += `<div class="scroll"><table><thead><tr><th>Game</th>${S.players.map(p => `<th>${esc(p.name)}</th>`).join('')}</tr></thead><tbody>`;
-    for (const g of games) {
-      const score = g.away_score != null ? ` <span class="p-none">${g.away_score}–${g.home_score}</span>` : '';
-      html += `<tr><td>${esc(g.away_abbr)} @ ${esc(g.home_abbr)}${score}</td>`;
-      for (const p of S.players) {
-        const k = byKey[g.id + ':' + p.id];
-        let cls = k ? '' : 'p-none';
-        if (k && g.winner && g.winner !== 'TIE') {
-          if (g.winner === k) { cls = 'p-right'; tally[p.id].w++; } else { cls = 'p-wrong'; tally[p.id].l++; }
-        }
-        html += `<td class="${cls}">${k ? esc(k) : '—'}</td>`;
-      }
-      html += `</tr>`;
-    }
-    html += `<tr><td><b>Week record</b></td>${S.players.map(p => `<td><b>${rec(tally[p.id].w, tally[p.id].l)}</b></td>`).join('')}</tr>`;
-    html += `</tbody></table></div>`;
+function renderOverview() {
+  const week = S.week;
+  if (!S.board[week]) {
+    $('app').innerHTML = weekChips() + `<div class="empty">Loading…</div>`;
+    bindWeekChips();
+    loadBoard(week).then(() => { if (S.tab === 'overview' && S.week === week) render(); })
+      .catch(e => { $('app').innerHTML = `<div class="empty">Couldn't load picks.<br><small>${esc(e.message || e)}</small></div>`; });
+    return;
   }
-  if (hidden) html += `<p class="hint">🔒 ${hidden} game${hidden > 1 ? 's' : ''} still hidden until kickoff.</p>`;
+  const st = computeStats();
+  const season = Object.fromEntries(st.rows.map(r => [r.id, r]));
+  const games = S.games.filter(g => g.week === week);
+  const picks = {};
+  for (const k of S.board[week]) picks[k.game_id + ':' + k.player_id] = k;
+  const shown = S.players.filter(p => !S.hidden.has(p.id));
+
+  // player toggle chips — everyone shown by default, tap to hide
+  let html = weekChips() + `<div class="pchips">` + S.players.map(p => {
+    const r = season[p.id];
+    return `<button class="pchip ${S.hidden.has(p.id) ? 'off' : ''}" data-toggle="${p.id}" title="Tap to ${S.hidden.has(p.id) ? 'show' : 'hide'}">
+      <span class="dot" style="background:${r?.color || 'var(--muted)'}"></span>${esc(p.name)}<span class="rec">${r ? rec(r.w, r.l) : ''}</span></button>`;
+  }).join('') + (S.hidden.size ? `<a class="link" id="showall" style="font-size:13px;margin-left:4px">Show all</a>` : '') + `</div>`;
+
+  if (!games.length) html += `<div class="empty">No games this week.</div>`;
+  else if (!shown.length) html += `<div class="empty">Everyone's hidden. Tap a name to show them.</div>`;
+  else {
+    const wk = Object.fromEntries(shown.map(p => [p.id, { w: 0, l: 0 }]));
+    html += `<div class="scroll"><table class="board"><thead><tr><th>Game</th>${shown.map(p => {
+      const r = season[p.id];
+      return `<th><span class="dot" style="background:${r?.color || 'var(--muted)'}"></span>${esc(p.name)}
+        <span class="sub">#${r?.rank ?? '–'} · ${r ? rec(r.w, r.l) : ''}</span></th>`;
+    }).join('')}<th class="num">Split</th></tr></thead><tbody>`;
+
+    for (const g of games) {
+      const lk = locked(g), d = new Date(g.kickoff);
+      let status;
+      if (g.state === 'post') status = `${g.away_score}–${g.home_score} · Final`;
+      else if (g.state === 'in') status = `<span class="live">${g.away_score ?? 0}–${g.home_score ?? 0} · ${esc(g.status_detail || 'Live')}</span>`;
+      else status = d.toLocaleDateString(undefined, { weekday: 'short' }) + ' ' + d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+      html += `<tr><td class="gm">${esc(g.away_abbr)} @ ${esc(g.home_abbr)}<small>${status}</small></td>`;
+
+      const counts = {};
+      for (const p of shown) {
+        const k = picks[g.id + ':' + p.id];
+        const mine = S.me?.id === p.id ? S.myPicks[g.id] : null;
+        let txt = '—', cls = 'p-none', title = 'No pick yet';
+        if (!lk) {
+          if (mine) { txt = mine; cls = 'p-mine'; title = 'Your pick (hidden from others until kickoff)'; }
+          else if (k) { txt = '🔒'; cls = ''; title = 'Picked — revealed at kickoff'; }
+        } else if (k?.pick) {
+          txt = k.pick; title = '';
+          counts[k.pick] = (counts[k.pick] || 0) + 1;
+          if (g.winner && g.winner !== 'TIE') {
+            const ok = g.winner === k.pick; cls = ok ? 'p-right' : 'p-wrong';
+            ok ? wk[p.id].w++ : wk[p.id].l++;
+          } else if (g.state === 'in') {
+            const mineSc = k.pick === g.home_abbr ? g.home_score : g.away_score;
+            const theirs = k.pick === g.home_abbr ? g.away_score : g.home_score;
+            cls = (mineSc ?? 0) > (theirs ?? 0) ? 'p-live up' : (mineSc ?? 0) < (theirs ?? 0) ? 'p-live down' : 'p-live';
+          } else cls = '';
+        } else if (g.winner) {                       // started, no pick
+          txt = 'missed'; title = MISSED_PICK_IS_LOSS ? 'Missed — counts as a loss' : 'Missed';
+          cls = MISSED_PICK_IS_LOSS ? 'p-wrong' : 'p-none';
+          if (MISSED_PICK_IS_LOSS && g.winner !== 'TIE') wk[p.id].l++;
+        }
+        html += `<td class="cell ${cls}" title="${title}">${esc(txt)}</td>`;
+      }
+      const split = lk ? Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([t, n]) => `${n} ${esc(t)}`).join(' · ') : '';
+      html += `<td class="split">${split || (lk ? '' : '🔒')}</td></tr>`;
+    }
+    html += `</tbody><tfoot><tr><td>Week ${week}</td>${shown.map(p => `<td>${rec(wk[p.id].w, wk[p.id].l)}</td>`).join('')}<td></td></tr></tfoot></table></div>`;
+    html += `<p class="hint">🔒 = picked, revealed at kickoff · — = no pick yet${S.me ? ' · <span style="color:var(--gold)">gold</span> = your pick (only you see it before kickoff)' : ''}. Tap a name above to hide or show them.</p>`;
+  }
   $('app').innerHTML = html;
   bindWeekChips();
+  $('app').querySelectorAll('[data-toggle]').forEach(b => b.onclick = () => {
+    const id = +b.dataset.toggle;
+    S.hidden.has(id) ? S.hidden.delete(id) : S.hidden.add(id);
+    saveHidden(); render();
+  });
+  if ($('showall')) $('showall').onclick = () => { S.hidden.clear(); saveHidden(); render(); };
 }
 
 // ---------- boot ----------
 async function refresh() {
   try {
     await loadPublic();
+    S.board = {};
     if (S.me && !S.players.some(p => p.id === S.me.id)) { S.me = null; saveMe(null); }
     await loadMine();
     if (S.week == null || !weeks().includes(S.week)) S.week = currentWeek();
