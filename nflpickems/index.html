@@ -382,27 +382,29 @@ function renderBoard() {
 // Cumulative-wins line chart (SVG, no libraries).
 function drawRace(el, st) {
   const series = st.rows.filter(r => r.color).sort((a, b) => a.id - b.id);
-  const W = st.chartWeeks;
-  const data = series.map(r => { let c = 0; return W.map(w => (c += r.weekly[w]?.w ?? 0)); });
-  const maxY = Math.max(1, ...data.flat());
+  const W = ['start', ...st.chartWeeks];
+  const data = series.map(r => { let c = 0; return W.map(w => (c += w === 'start' ? 0 : (r.weekly[w]?.w ?? 0))); });
+  const step = Math.max(1, Math.ceil(Math.max(1, ...data.flat()) / 5));
+  const maxY = Math.ceil(Math.max(1, ...data.flat()) / step) * step;   // top gridline always covers the leader
   const direct = series.length <= 4;
   const VW = 760, VH = 260, m = { l: 34, r: direct ? 90 : 16, t: 12, b: 28 };
   const iw = VW - m.l - m.r, ih = VH - m.t - m.b;
   const x = i => m.l + (W.length === 1 ? iw / 2 : i * iw / (W.length - 1));
   const y = v => m.t + ih - v / maxY * ih;
-  const step = Math.max(1, Math.ceil(maxY / 5));
   let svg = `<svg viewBox="0 0 ${VW} ${VH}" role="img" aria-label="Total wins by week for each player">`;
   for (let v = 0; v <= maxY; v += step)
     svg += `<line class="grid" x1="${m.l}" x2="${m.l + iw}" y1="${y(v)}" y2="${y(v)}"/><text class="axis" x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
-  W.forEach((w, i) => svg += `<text class="axis" x="${x(i)}" y="${VH - 8}" text-anchor="middle">Wk ${w}</text>`);
+  W.forEach((w, i) => svg += `<text class="axis" x="${x(i)}" y="${VH - 8}" text-anchor="middle">${w === 'start' ? 'Start' : 'Wk ' + w}</text>`);
   series.forEach((r, si) => {
     const pts = data[si].map((v, i) => `${x(i)},${y(v)}`).join(' ');
-    svg += `<polyline points="${pts}" fill="none" stroke="${r.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
-    data[si].forEach((v, i) => svg += `<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="${r.color}" stroke="var(--card)" stroke-width="2"/>`);
+    svg += `<polyline points="${pts}" style="fill:none;stroke:${r.color};stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>`;
+    data[si].forEach((v, i) => { if (i) svg += `<circle cx="${x(i)}" cy="${y(v)}" r="4" style="fill:${r.color};stroke:var(--card);stroke-width:2"/>`; });
   });
   if (direct) {   // end labels, nudged apart so they don't collide
     const ends = series.map((r, si) => ({ r, yy: y(data[si].at(-1)) })).sort((a, b) => a.yy - b.yy);
-    for (let i = 1; i < ends.length; i++) ends[i].yy = Math.max(ends[i].yy, ends[i - 1].yy + 15);
+    for (let i = 1; i < ends.length; i++) ends[i].yy = Math.max(ends[i].yy, ends[i - 1].yy + 16);
+    const over = ends.length ? ends.at(-1).yy - (m.t + ih) : 0;
+    if (over > 0) ends.forEach(e => e.yy -= over);
     ends.forEach(e => svg += `<text class="lbl" x="${x(W.length - 1) + 10}" y="${e.yy + 4}">${esc(e.r.name)}</text>`);
   }
   svg += `<line class="xh" id="xh" y1="${m.t}" y2="${m.t + ih}" visibility="hidden"/>
@@ -417,7 +419,7 @@ function drawRace(el, st) {
   const move = (ev) => {
     const pt = svgEl.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
     const p = pt.matrixTransform(svgEl.getScreenCTM().inverse());
-    const i = Math.max(0, Math.min(W.length - 1, Math.round(W.length === 1 ? 0 : (p.x - m.l) / iw * (W.length - 1))));
+    const i = Math.max(1, Math.min(W.length - 1, Math.round((p.x - m.l) / iw * (W.length - 1))));
     xh.setAttribute('x1', x(i)); xh.setAttribute('x2', x(i)); xh.setAttribute('visibility', 'visible');
     const list = series.map((r, si) => ({ r, v: data[si][i], wk: r.weekly[W[i]] })).sort((a, b) => b.v - a.v);
     tip.innerHTML = `<b>Through week ${W[i]}</b>` + list.map(o =>
