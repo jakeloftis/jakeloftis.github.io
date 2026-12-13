@@ -130,6 +130,21 @@
   .board .p-live.up { color: var(--win); } .board .p-live.down { color: var(--loss); }
   .board .split { color: var(--muted); font-size: 12px; text-align: right; }
   .board tfoot td { font-weight: 700; border-top: 2px solid var(--line); border-bottom: 0; }
+  .board .sm { display: none; }
+  .swipe { display: none; font-size: 12px; color: var(--muted); text-align: right; margin: -6px 2px 6px; }
+  @media (max-width: 600px) {
+    main { padding-left: 10px; padding-right: 10px; }
+    .board th, .board td { padding: 8px 2px; font-size: 13px; }
+    .board th:first-child, .board td:first-child { padding: 8px 6px; }
+    .board .gm { font-size: 13px; }
+    .board .gm small { font-size: 11px; }
+    .board th { font-size: 10px; letter-spacing: 0; }
+    .board th .sub, .board th .dot, .board .splitcol { display: none; }
+    .board th .pn { display: inline-block; max-width: 40px; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
+    .board .lg { display: none; } .board .sm { display: inline; }
+    .board tfoot td { font-size: 12px; }
+    .pchip { padding: 5px 10px; font-size: 12px; }
+  }
   .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: #333a44; color: #fff;
            padding: 10px 16px; border-radius: 8px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; }
   .toast.show { opacity: 1; }
@@ -627,11 +642,11 @@ function renderOverview() {
   else if (!shown.length) html += `<div class="empty">Everyone's hidden. Tap a name to show them.</div>`;
   else {
     const wk = Object.fromEntries(shown.map(p => [p.id, { w: 0, l: 0 }]));
-    html += `<div class="scroll"><table class="board"><thead><tr><th>Game</th>${shown.map(p => {
+    html += `<div class="swipe" id="swipe">Swipe sideways for more players →</div><div class="scroll" id="boardwrap"><table class="board"><thead><tr><th>Game</th>${shown.map(p => {
       const r = season[p.id];
-      return `<th><span class="dot" style="background:${r?.color || 'var(--muted)'}"></span>${esc(p.name)}
+      return `<th title="${esc(p.name)}"><span class="dot" style="background:${r?.color || 'var(--muted)'}"></span><span class="pn">${esc(p.name)}</span>
         <span class="sub">#${r?.rank ?? '–'} · ${r ? rec(r.w, r.l) : ''}</span></th>`;
-    }).join('')}<th class="num">Split</th></tr></thead><tbody>`;
+    }).join('')}<th class="num splitcol">Split</th></tr></thead><tbody>`;
 
     for (const g of games) {
       const lk = locked(g), d = new Date(g.kickoff);
@@ -665,12 +680,13 @@ function renderOverview() {
           cls = MISSED_PICK_IS_LOSS ? 'p-wrong' : 'p-none';
           if (MISSED_PICK_IS_LOSS && g.winner !== 'TIE') wk[p.id].l++;
         }
-        html += `<td class="cell ${cls}" title="${title}">${esc(txt)}</td>`;
+        const shown_ = txt === 'missed' ? '<span class="lg">missed</span><span class="sm">✗</span>' : esc(txt);
+        html += `<td class="cell ${cls}" title="${title}">${shown_}</td>`;
       }
       const split = lk ? Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([t, n]) => `${n} ${esc(t)}`).join(' · ') : '';
-      html += `<td class="split">${split || (lk ? '' : '🔒')}</td></tr>`;
+      html += `<td class="split splitcol">${split || (lk ? '' : '🔒')}</td></tr>`;
     }
-    html += `</tbody><tfoot><tr><td>Week ${week}</td>${shown.map(p => `<td>${rec(wk[p.id].w, wk[p.id].l)}</td>`).join('')}<td></td></tr></tfoot></table></div>`;
+    html += `</tbody><tfoot><tr><td><span class="lg">Week ${week}</span><span class="sm">Wk ${week}</span></td>${shown.map(p => `<td>${rec(wk[p.id].w, wk[p.id].l)}</td>`).join('')}<td class="splitcol"></td></tr></tfoot></table></div>`;
     html += `<p class="hint">🔒 = picked, revealed at kickoff · — = no pick yet${S.me ? ' · <span style="color:var(--gold)">gold</span> = your pick (only you see it before kickoff)' : ''}. Tap a name above to hide or show them.</p>`;
   }
   $('app').innerHTML = html;
@@ -680,6 +696,8 @@ function renderOverview() {
     S.hidden.has(id) ? S.hidden.delete(id) : S.hidden.add(id);
     saveHidden(); render();
   });
+  const bw = $('boardwrap');
+  if (bw && bw.scrollWidth > bw.clientWidth + 2) $('swipe').style.display = 'block';
   if ($('showall')) $('showall').onclick = () => { S.hidden.clear(); saveHidden(); render(); };
 }
 
