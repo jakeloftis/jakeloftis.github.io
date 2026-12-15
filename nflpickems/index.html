@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NFL Pick'em</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0f1216; --card: #181d23; --card2: #20262e; --line: #2c333d;
+    --text: #e8ecf1; --muted: #8b95a3; --accent: #4f9dff;
+    --win: #2fbf71; --loss: #e5534b; --gold: #f2b705; --radius: 12px;
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05;
+    --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263;
+  }
+  @media (prefers-color-scheme: light) {
+    :root { color-scheme: light;
+            --bg: #f3f5f8; --card: #ffffff; --card2: #eef1f5; --line: #dde2e8;
+            --text: #14181d; --muted: #5d6773; --win: #1a8f50; --loss: #c9372f; --gold: #b07d00;
+            --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600;
+            --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2; --s8: #ec4647; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .bar { max-width: 860px; margin: 0 auto; padding: 12px 16px; display: flex; align-items: center; gap: 12px; }
+  h1 { font-size: 18px; margin: 0; flex: 1; letter-spacing: .3px; }
+  h2 { font-size: 15px; margin: 26px 0 10px; }
+  .who { color: var(--muted); font-size: 13px; }
+  .who a { color: var(--accent); cursor: pointer; margin-left: 6px; }
+  nav { max-width: 860px; margin: 0 auto; padding: 0 16px 10px; display: flex; gap: 6px; }
+  nav button, .chip { border: 1px solid var(--line); background: var(--card); color: var(--text);
+         padding: 7px 14px; border-radius: 999px; cursor: pointer; font: inherit; font-size: 14px; }
+  nav button.on, .chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  main { max-width: 860px; margin: 0 auto; padding: 16px 16px 60px; }
+  a.link { color: var(--accent); cursor: pointer; }
+
+  /* tiles */
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  .tile { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; }
+  .tile .k { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .6px; }
+  .tile .v { font-size: 22px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .tile .s { color: var(--muted); font-size: 13px; }
+  .tile.lead { border-color: var(--gold); }
+  .tile.lead .v::before { content: "🏆 "; }
+
+  /* tables */
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 9px 8px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+  tbody tr:last-child td { border-bottom: 0; }
+  th { color: var(--muted); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .scroll { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
+  tr.click { cursor: pointer; } tr.click:hover td { background: var(--card2); }
+  tr.me td { font-weight: 600; }
+  .rank { color: var(--muted); width: 28px; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; vertical-align: -1px; }
+  .up { color: var(--win); } .down { color: var(--loss); }
+  .p-right { color: var(--win); font-weight: 700; } .p-wrong { color: var(--loss); } .p-none { color: var(--muted); }
+  .hint { font-size: 13px; color: var(--muted); margin-top: 8px; }
+  .empty { color: var(--muted); text-align: center; padding: 30px 10px; }
+
+  /* chart */
+  .chart { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; margin: 0 4px 8px; }
+  .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .chart .grid { stroke: var(--line); stroke-width: 1; }
+  .chart .axis { fill: var(--muted); font-size: 11px; }
+  .chart .lbl { fill: var(--text); font-size: 12px; }
+  .chart .xh { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+  .tip { position: absolute; pointer-events: none; background: var(--card2); border: 1px solid var(--line);
+         border-radius: 8px; padding: 8px 10px; font-size: 12px; min-width: 140px; display: none;
+         box-shadow: 0 4px 16px rgba(0,0,0,.25); }
+  .tip b { display: block; margin-bottom: 4px; }
+  .tip div { display: flex; justify-content: space-between; gap: 12px; }
+
+  /* picks */
+  .weeks { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
+  .weeks .count { margin-left: auto; color: var(--muted); font-size: 13px; }
+  .day { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .8px; margin: 18px 0 8px; }
+  .game { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px; margin-bottom: 8px; }
+  .meta { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; margin: 0 2px 8px; }
+  .meta .live { color: var(--loss); font-weight: 600; }
+  .teams { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; }
+  .at { color: var(--muted); font-size: 12px; }
+  .team { position: relative; display: flex; align-items: center; gap: 10px; width: 100%;
+          padding: 10px 12px; border-radius: 10px; border: 2px solid var(--line);
+          background: var(--card2); color: var(--text); font: inherit; cursor: pointer; text-align: left; }
+  .team:disabled { cursor: default; }
+  .team .sw { width: 6px; align-self: stretch; border-radius: 3px; flex: none; }
+  .team .nm { flex: 1; min-width: 0; }
+  .team .ab { font-weight: 700; font-size: 16px; }
+  .team .full { display: block; color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .team .sc { font-weight: 700; font-size: 18px; }
+  .team.picked { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold) inset, 0 0 12px color-mix(in srgb, var(--gold) 45%, transparent);
+                 background: color-mix(in srgb, var(--gold) 22%, var(--card2)); }
+  .team.picked .ab::after { content: " ★"; color: var(--gold); }
+  .team.picked.right { border-color: var(--win); box-shadow: 0 0 0 2px var(--win) inset; background: color-mix(in srgb, var(--win) 18%, var(--card2)); }
+  .team.picked.wrong { border-color: var(--loss); box-shadow: 0 0 0 2px var(--loss) inset; background: color-mix(in srgb, var(--loss) 18%, var(--card2)); }
+  .team.picked.right .ab::after, .team.picked.wrong .ab::after { content: none; }
+  .team .mark { font-size: 12px; font-weight: 700; }
+  .right .mark { color: var(--win); } .wrong .mark { color: var(--loss); }
+  .team.loser .ab, .team.loser .sc { opacity: .55; }
+
+  /* login */
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
+  .login { max-width: 360px; margin: 30px auto; }
+  .login h3 { margin: 0 0 14px; font-size: 18px; }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 12px 0 6px; }
+  select, input { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line);
+                  background: var(--card2); color: var(--text); font: inherit; }
+  .btn { margin-top: 16px; width: 100%; padding: 11px; border: 0; border-radius: 8px;
+         background: var(--accent); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+  .err { color: var(--loss); font-size: 13px; margin-top: 10px; min-height: 1em; }
+  .pchips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; align-items: center; }
+  .pchip { display: inline-flex; align-items: center; border: 1px solid var(--line); background: var(--card);
+           color: var(--text); padding: 6px 12px; border-radius: 999px; cursor: pointer; font: inherit; font-size: 13px; }
+  .pchip.off { opacity: .45; text-decoration: line-through; }
+  .pchip .rec { color: var(--muted); margin-left: 6px; font-variant-numeric: tabular-nums; }
+  .board th, .board td { text-align: center; }
+  .board th:first-child, .board td:first-child { position: sticky; left: 0; z-index: 1; background: var(--card);
+           text-align: left; border-right: 1px solid var(--line); }
+  .board th .sub { display: block; font-weight: 400; text-transform: none; letter-spacing: 0; }
+  .board .gm small { display: block; color: var(--muted); font-size: 12px; }
+  .board .gm .live { color: var(--loss); font-weight: 600; }
+  .board td.cell { font-weight: 600; }
+  .board .p-mine { color: var(--gold); }
+  .board .p-live { color: var(--text); }
+  .board .p-live.up { color: var(--win); } .board .p-live.down { color: var(--loss); }
+  .board .split { color: var(--muted); font-size: 12px; text-align: right; }
+  .board tfoot td { font-weight: 700; border-top: 2px solid var(--line); border-bottom: 0; }
+  .board .sm { display: none; }
+  .swipe { display: none; font-size: 12px; color: var(--muted); text-align: right; margin: -6px 2px 6px; }
+  @media (max-width: 600px) {
+    main { padding-left: 10px; padding-right: 10px; }
+    .board th, .board td { padding: 8px 2px; font-size: 13px; }
+    .board th:first-child, .board td:first-child { padding: 8px 6px; }
+    .board .gm { font-size: 13px; }
+    .board .gm small { font-size: 11px; }
+    .board th { font-size: 10px; letter-spacing: 0; }
+    .board th .sub, .board th .dot, .board .splitcol { display: none; }
+    .board th .pn { display: inline-block; max-width: 40px; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
+    .board .lg { display: none; } .board .sm { display: inline; }
+    .board tfoot td { font-size: 12px; }
+    .pchip { padding: 5px 10px; font-size: 12px; }
+  }
+  .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: #333a44; color: #fff;
+           padding: 10px 16px; border-radius: 8px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar"><h1>🏈 NFL Pick'em</h1><div class="who" id="who"></div></div>
+  <nav id="tabs"></nav>
+</header>
+<main id="app"><div class="empty">Loading…</div></main>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+// ===== CONFIG: paste your Supabase values here ==========================
+const SUPABASE_URL = 'https://syhvtvwzjyhykumuvkvm.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_hi5NMygeiikBYucgOxL7Jw_6q1DOoPi';   // publishable key (safe to be public)
+// League rule: does forgetting to pick a game count as a loss?
+const MISSED_PICK_IS_LOSS = true;
+// =========================================================================
+
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const S = { players: [], games: [], myPicks: {}, allPicks: [], me: null,
+            tab: 'board', detail: null, week: null, board: {}, hidden: new Set(loadHidden()) };
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c =>
+  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const teamColor = (c) => /^[0-9a-f]{6}$/i.test(c || '') ? '#' + c : '#666';
+const locked = (g) => g.state !== 'pre' || new Date(g.kickoff) <= new Date();
+const pct = (w, l) => w + l ? (w / (w + l)).toFixed(3).replace(/^0/, '') : '—';
+const rec = (w, l, t) => `${w}–${l}${t ? '–' + t : ''}`;
+
+const MESSAGES = {
+  bad_pin: 'Wrong PIN. Try again.',
+  bad_format: 'PIN must be 4–8 digits.', no_player: 'Player not found.',
+  no_pin: 'Sign in again to set your PIN.', game_locked: 'That game has already started — picks are locked.',
+  bad_team: 'Invalid team.', no_game: 'Game not found.',
+};
+
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2800);
+}
+function saveMe(me) { try { me ? localStorage.setItem('pickem-me', JSON.stringify(me)) : localStorage.removeItem('pickem-me'); } catch {} }
+function loadHidden() { try { return JSON.parse(localStorage.getItem('pickem-hidden')) || []; } catch { return []; } }
+function saveHidden() { try { localStorage.setItem('pickem-hidden', JSON.stringify([...S.hidden])); } catch {} }
+function loadMe() { try { return JSON.parse(localStorage.getItem('pickem-me')); } catch { return null; } }
+
+// ---------- data ----------
+async function loadPublic() {
+  const [p, g, k] = await Promise.all([
+    sb.from('players').select('id,name,pin_set').order('name'),
+    sb.from('games').select('*').order('kickoff'),
+    sb.from('picks').select('player_id,game_id,pick'),   // database only returns started games
+  ]);
+  if (p.error || g.error || k.error) throw (p.error || g.error || k.error);
+  S.players = p.data; S.games = g.data; S.allPicks = k.data;
+}
+async function loadMine() {
+  if (!S.me) { S.myPicks = {}; return; }
+  const { data, error } = await sb.rpc('get_my_picks', { p_player_id: S.me.id, p_pin: S.me.pin });
+  if (error) throw error;
+  S.myPicks = Object.fromEntries(data.map(r => [r.game_id, r.pick]));
+}
+const weeks = () => [...new Set(S.games.map(g => g.week))].sort((a, b) => a - b);
+function currentWeek() {
+  const open = S.games.find(g => g.state !== 'post');
+  return open ? open.week : (weeks().at(-1) ?? null);
+}
+
+// ---------- stats engine ----------
+// Recomputed from scratch on every refresh (every 60s), so the tally is always current.
+function computeStats() {
+  const curWeek = currentWeek();
+  const byPlayer = {};
+  for (const k of S.allPicks) (byPlayer[k.player_id] ||= {})[k.game_id] = k.pick;
+
+  // The league "starts" at the first game anyone picked.
+  const gameById = Object.fromEntries(S.games.map(g => [g.id, g]));
+  const firstKick = Math.min(...S.allPicks.map(k => +new Date(gameById[k.game_id]?.kickoff)).filter(Boolean));
+  const started = S.games.filter(g => locked(g) && +new Date(g.kickoff) >= firstKick);
+  const decided = started.filter(g => g.state === 'post' && g.winner);
+
+  // Stable color per player (by id), never by rank.
+  const colorOf = {};
+  [...S.players].sort((a, b) => a.id - b.id).forEach((p, i) => colorOf[p.id] = i < 8 ? `var(--s${i + 1})` : null);
+
+  const rows = S.players.map(p => {
+    const picks = byPlayer[p.id] || {};
+    const s = { id: p.id, name: p.name, color: colorOf[p.id], w: 0, l: 0, t: 0, missed: 0,
+                weekly: {}, seq: [], live: 0, liveUp: 0, homeW: 0, homeL: 0, awayW: 0, awayL: 0, log: [] };
+    for (const g of started) {
+      const pk = picks[g.id];
+      if (g.state !== 'post') {                         // in progress
+        if (pk) {
+          s.live++;
+          const mine = pk === g.home_abbr ? g.home_score : g.away_score;
+          const theirs = pk === g.home_abbr ? g.away_score : g.home_score;
+          if ((mine ?? 0) > (theirs ?? 0)) s.liveUp++;
+          s.log.push({ g, pk, res: 'live' });
+        }
+        continue;
+      }
+      if (!g.winner) continue;                          // cancelled/postponed
+      const wk = (s.weekly[g.week] ||= { w: 0, l: 0, t: 0 });
+      if (!pk) {
+        s.missed++;
+        if (MISSED_PICK_IS_LOSS) { s.l++; wk.l++; s.seq.push('L'); s.log.push({ g, pk: null, res: 'L' }); }
+        continue;
+      }
+      if (g.winner === 'TIE') { s.t++; wk.t++; s.log.push({ g, pk, res: 'T' }); continue; }
+      const ok = pk === g.winner, home = pk === g.home_abbr;
+      if (ok) { s.w++; wk.w++; home ? s.homeW++ : s.awayW++; }
+      else    { s.l++; wk.l++; home ? s.homeL++ : s.awayL++; }
+      s.seq.push(ok ? 'W' : 'L');
+      s.log.push({ g, pk, res: ok ? 'W' : 'L' });
+    }
+    // streaks
+    let cur = 0; const last = s.seq.at(-1);
+    for (let i = s.seq.length - 1; i >= 0 && s.seq[i] === last; i--) cur++;
+    s.streak = last ? last + cur : '—';
+    let run = 0; s.longest = 0;
+    for (const r of s.seq) { run = r === 'W' ? run + 1 : 0; s.longest = Math.max(s.longest, run); }
+    s.thisWeek = s.weekly[curWeek] || { w: 0, l: 0, t: 0 };
+    s.best = Object.entries(s.weekly).sort((a, b) => b[1].w - a[1].w || a[0] - b[0])[0];
+    return s;
+  });
+
+  rows.sort((a, b) => b.w - a.w || a.l - b.l || a.name.localeCompare(b.name));
+  const lead = rows[0];
+  rows.forEach((r, i) => {
+    r.rank = i && r.w === rows[i - 1].w && r.l === rows[i - 1].l ? rows[i - 1].rank : i + 1;
+    r.gb = lead ? ((lead.w - r.w) + (r.l - lead.l)) / 2 : 0;
+  });
+
+  // Weekly winners: only weeks where every game is final.
+  const weekWinners = [];
+  for (const w of weeks()) {
+    const wg = S.games.filter(g => g.week === w);
+    if (!wg.length || wg.some(g => g.state !== 'post') || !decided.some(g => g.week === w)) continue;
+    const best = Math.max(...rows.map(r => r.weekly[w]?.w ?? 0));
+    if (best === 0) continue;
+    const winners = rows.filter(r => (r.weekly[w]?.w ?? 0) === best);
+    winners.forEach(r => r.weeksWon = (r.weeksWon || 0) + 1);
+    weekWinners.push({ week: w, winners, rec: winners[0].weekly[w] });
+  }
+
+  const chartWeeks = [...new Set(decided.map(g => g.week))].sort((a, b) => a - b);
+  return { rows, curWeek, weekWinners, chartWeeks, decided: decided.length,
+           liveGames: started.filter(g => g.state === 'in').length };
+}
+
+// ---------- shell ----------
+function render() {
+  $('who').innerHTML = S.me ? `${esc(S.me.name)}<a id="logout">Switch</a>` : `<a id="signin">Sign in</a>`;
+  if (S.me) $('logout').onclick = () => { S.me = null; S.myPicks = {}; saveMe(null); render(); };
+  else $('signin').onclick = () => { S.tab = 'picks'; render(); };
+
+  const tabs = [['board', 'Leaderboard'], ['picks', 'My picks'], ['overview', 'Overview']];
+  $('tabs').innerHTML = tabs.map(([k, l]) => `<button data-tab="${k}" class="${S.tab === k ? 'on' : ''}">${l}</button>`).join('');
+  $('tabs').querySelectorAll('button').forEach(b => b.onclick = () => { S.tab = b.dataset.tab; S.detail = null; render(); });
+
+  if (!S.games.length) {
+    $('app').innerHTML = `<div class="empty">No games yet. Run <code>select private.sync_nfl();</code> in Supabase.</div>`;
+    return;
+  }
+  if (S.tab === 'board') return S.detail ? renderPlayer(S.detail) : renderBoard();
+  if (S.tab === 'picks') return S.me ? renderPicks() : renderLogin();
+  renderOverview();
+}
+
+// ---------- leaderboard ----------
+function renderBoard() {
+  const st = computeStats(), { rows } = st, lead = rows[0];
+  const anyResults = rows.some(r => r.w + r.l + r.t > 0);
+  const weekLead = [...rows].sort((a, b) => b.thisWeek.w - a.thisWeek.w || a.thisWeek.l - b.thisWeek.l)[0];
+  const hot = [...rows].filter(r => r.streak[0] === 'W').sort((a, b) => parseInt(b.streak.slice(1)) - parseInt(a.streak.slice(1)))[0];
+
+  let html = `<div class="tiles">
+    <div class="tile lead"><div class="k">${anyResults && rows.filter(r => r.rank === 1).length > 1 ? 'Tied for the lead' : 'Leader'}</div>
+      <div class="v">${anyResults ? rows.filter(r => r.rank === 1).map(r => esc(r.name)).join(' & ') : '—'}</div>
+      <div class="s">${anyResults ? `${rec(lead.w, lead.l, lead.t)} · ${pct(lead.w, lead.l)}` : 'No games decided yet'}</div></div>
+    <div class="tile"><div class="k">Week ${st.curWeek} leader</div>
+      <div class="v">${weekLead && weekLead.thisWeek.w ? esc(weekLead.name) : '—'}</div>
+      <div class="s">${weekLead && weekLead.thisWeek.w ? rec(weekLead.thisWeek.w, weekLead.thisWeek.l, weekLead.thisWeek.t) : 'Waiting on results'}</div></div>
+    <div class="tile"><div class="k">Hottest streak</div>
+      <div class="v">${hot ? esc(hot.name) : '—'}</div>
+      <div class="s">${hot ? `${hot.streak.slice(1)} straight correct` : 'Nobody on a run'}</div></div>
+    <div class="tile"><div class="k">Games decided</div>
+      <div class="v">${st.decided}</div>
+      <div class="s">${st.liveGames ? `<span class="down">● ${st.liveGames} live now</span>` : 'None live right now'}</div></div>
+  </div>
+
+  <h2>Standings</h2>
+  <div class="scroll"><table><thead><tr>
+    <th></th><th>Player</th><th class="num">W</th><th class="num">L</th>${rows.some(r => r.t) ? '<th class="num">T</th>' : ''}
+    <th class="num">Pct</th><th class="num">GB</th><th class="num">Wk ${st.curWeek}</th>
+    <th class="num">Streak</th><th class="num">Live</th><th class="num">Wks won</th>
+  </tr></thead><tbody>`;
+  for (const r of rows) {
+    const sc = r.streak[0] === 'W' ? 'up' : r.streak[0] === 'L' ? 'down' : '';
+    html += `<tr class="click ${S.me?.id === r.id ? 'me' : ''}" data-player="${r.id}">
+      <td class="rank">${r.rank}</td>
+      <td><span class="dot" style="background:${r.color || 'var(--muted)'}"></span>${esc(r.name)}</td>
+      <td class="num">${r.w}</td><td class="num">${r.l}</td>${rows.some(x => x.t) ? `<td class="num">${r.t}</td>` : ''}
+      <td class="num">${pct(r.w, r.l)}</td>
+      <td class="num">${r.gb ? r.gb.toFixed(1).replace('.0', '') : '—'}</td>
+      <td class="num">${rec(r.thisWeek.w, r.thisWeek.l, r.thisWeek.t)}</td>
+      <td class="num ${sc}">${r.streak}</td>
+      <td class="num">${r.live ? `<span class="${r.liveUp ? 'up' : ''}">${r.liveUp}/${r.live}</span>` : '—'}</td>
+      <td class="num">${r.weeksWon || 0}</td></tr>`;
+  }
+  html += `</tbody></table></div>
+  <p class="hint">Tap a player for their full stats. <b>Live</b> = picks currently winning in games in progress.
+    ${MISSED_PICK_IS_LOSS ? 'Missed picks count as losses.' : 'Missed picks don\'t count.'} Updates every minute.</p>`;
+
+  if (st.chartWeeks.length) html += `<h2>The race — total wins by week</h2><div id="race"></div>`;
+
+  if (st.weekWinners.length) {
+    html += `<h2>Weekly winners</h2><div class="scroll"><table><thead><tr><th>Week</th><th>Winner</th><th class="num">Record</th></tr></thead><tbody>`;
+    for (const ww of [...st.weekWinners].reverse())
+      html += `<tr><td>Week ${ww.week}</td><td>${ww.winners.map(r => esc(r.name)).join(', ')}${ww.winners.length > 1 ? ' (tie)' : ''}</td>
+        <td class="num">${rec(ww.rec.w, ww.rec.l, ww.rec.t)}</td></tr>`;
+    html += `</tbody></table></div>`;
+  }
+
+  $('app').innerHTML = html;
+  $('app').querySelectorAll('[data-player]').forEach(tr => tr.onclick = () => { S.detail = +tr.dataset.player; render(); scrollTo(0, 0); });
+  if (st.chartWeeks.length) drawRace($('race'), st);
+}
+
+// Cumulative-wins line chart (SVG, no libraries).
+function drawRace(el, st) {
+  const series = st.rows.filter(r => r.color).sort((a, b) => a.id - b.id);
+  const W = ['start', ...st.chartWeeks];
+  const data = series.map(r => { let c = 0; return W.map(w => (c += w === 'start' ? 0 : (r.weekly[w]?.w ?? 0))); });
+  const step = Math.max(1, Math.ceil(Math.max(1, ...data.flat()) / 5));
+  const maxY = Math.ceil(Math.max(1, ...data.flat()) / step) * step;   // top gridline always covers the leader
+  const direct = series.length <= 4;
+  const VW = 760, VH = 260, m = { l: 34, r: direct ? 90 : 16, t: 12, b: 28 };
+  const iw = VW - m.l - m.r, ih = VH - m.t - m.b;
+  const x = i => m.l + (W.length === 1 ? iw / 2 : i * iw / (W.length - 1));
+  const y = v => m.t + ih - v / maxY * ih;
+  let svg = `<svg viewBox="0 0 ${VW} ${VH}" role="img" aria-label="Total wins by week for each player">`;
+  for (let v = 0; v <= maxY; v += step)
+    svg += `<line class="grid" x1="${m.l}" x2="${m.l + iw}" y1="${y(v)}" y2="${y(v)}"/><text class="axis" x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+  W.forEach((w, i) => svg += `<text class="axis" x="${x(i)}" y="${VH - 8}" text-anchor="middle">${w === 'start' ? 'Start' : 'Wk ' + w}</text>`);
+  series.forEach((r, si) => {
+    const pts = data[si].map((v, i) => `${x(i)},${y(v)}`).join(' ');
+    svg += `<polyline points="${pts}" style="fill:none;stroke:${r.color};stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>`;
+    data[si].forEach((v, i) => { if (i) svg += `<circle cx="${x(i)}" cy="${y(v)}" r="4" style="fill:${r.color};stroke:var(--card);stroke-width:2"/>`; });
+  });
+  if (direct) {   // end labels, nudged apart so they don't collide
+    const ends = series.map((r, si) => ({ r, yy: y(data[si].at(-1)) })).sort((a, b) => a.yy - b.yy);
+    for (let i = 1; i < ends.length; i++) ends[i].yy = Math.max(ends[i].yy, ends[i - 1].yy + 16);
+    const over = ends.length ? ends.at(-1).yy - (m.t + ih) : 0;
+    if (over > 0) ends.forEach(e => e.yy -= over);
+    ends.forEach(e => svg += `<text class="lbl" x="${x(W.length - 1) + 10}" y="${e.yy + 4}">${esc(e.r.name)}</text>`);
+  }
+  svg += `<line class="xh" id="xh" y1="${m.t}" y2="${m.t + ih}" visibility="hidden"/>
+          <rect id="hit" x="${m.l - 10}" y="0" width="${iw + 20}" height="${VH}" fill="transparent"/></svg>`;
+
+  const legend = series.length > 1 ? `<div class="legend">${series.map(r =>
+    `<span><span class="dot" style="background:${r.color}"></span>${esc(r.name)}</span>`).join('')}</div>` : '';
+  const extra = st.rows.length > series.length ? `<p class="hint">Chart shows the first 8 players; everyone is in the standings above.</p>` : '';
+  el.innerHTML = `<div class="chart">${legend}${svg}<div class="tip" id="tip"></div></div>${extra}`;
+
+  const svgEl = el.querySelector('svg'), tip = el.querySelector('#tip'), xh = el.querySelector('#xh');
+  const move = (ev) => {
+    const pt = svgEl.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
+    const p = pt.matrixTransform(svgEl.getScreenCTM().inverse());
+    const i = Math.max(1, Math.min(W.length - 1, Math.round((p.x - m.l) / iw * (W.length - 1))));
+    xh.setAttribute('x1', x(i)); xh.setAttribute('x2', x(i)); xh.setAttribute('visibility', 'visible');
+    const list = series.map((r, si) => ({ r, v: data[si][i], wk: r.weekly[W[i]] })).sort((a, b) => b.v - a.v);
+    tip.innerHTML = `<b>Through week ${W[i]}</b>` + list.map(o =>
+      `<div><span><span class="dot" style="background:${o.r.color}"></span>${esc(o.r.name)}</span>
+       <span>${o.v} <span class="p-none">(${o.wk ? rec(o.wk.w, o.wk.l) : '0–0'} wk)</span></span></div>`).join('');
+    tip.style.display = 'block';
+    const box = el.querySelector('.chart').getBoundingClientRect();
+    const px = ev.clientX - box.left;
+    tip.style.left = Math.min(px + 14, box.width - tip.offsetWidth - 6) + 'px';
+    tip.style.top = '40px';
+  };
+  const hide = () => { tip.style.display = 'none'; xh.setAttribute('visibility', 'hidden'); };
+  const hit = el.querySelector('#hit');
+  hit.addEventListener('pointermove', move); hit.addEventListener('pointerdown', move);
+  hit.addEventListener('pointerleave', hide);
+}
+
+// ---------- player detail ----------
+function renderPlayer(id) {
+  const st = computeStats(), r = st.rows.find(x => x.id === id);
+  if (!r) { S.detail = null; return render(); }
+  const wks = Object.keys(r.weekly).map(Number).sort((a, b) => a - b);
+  let html = `<p><a class="link" id="back">← Leaderboard</a></p>
+    <h2 style="margin-top:0"><span class="dot" style="background:${r.color || 'var(--muted)'}"></span>${esc(r.name)}</h2>
+    <div class="tiles">
+      <div class="tile"><div class="k">Rank</div><div class="v">${st.rows.filter(x => x.rank === r.rank).length > 1 ? 'T-' : '#'}${r.rank}</div><div class="s">of ${st.rows.length}${r.gb ? ` · ${r.gb} GB` : ''}</div></div>
+      <div class="tile"><div class="k">Record</div><div class="v">${rec(r.w, r.l, r.t)}</div><div class="s">${pct(r.w, r.l)}</div></div>
+      <div class="tile"><div class="k">Streak</div><div class="v ${r.streak[0] === 'W' ? 'up' : r.streak[0] === 'L' ? 'down' : ''}">${r.streak}</div><div class="s">Longest win streak: ${r.longest}</div></div>
+      <div class="tile"><div class="k">Best week</div><div class="v">${r.best ? 'Wk ' + r.best[0] : '—'}</div><div class="s">${r.best ? rec(r.best[1].w, r.best[1].l, r.best[1].t) : ''}</div></div>
+      <div class="tile"><div class="k">Weeks won</div><div class="v">${r.weeksWon || 0}</div><div class="s">Most wins in a finished week</div></div>
+      <div class="tile"><div class="k">Picking home teams</div><div class="v">${pct(r.homeW, r.homeL)}</div><div class="s">${rec(r.homeW, r.homeL)}</div></div>
+      <div class="tile"><div class="k">Picking road teams</div><div class="v">${pct(r.awayW, r.awayL)}</div><div class="s">${rec(r.awayW, r.awayL)}</div></div>
+      <div class="tile"><div class="k">Missed picks</div><div class="v">${r.missed}</div><div class="s">${MISSED_PICK_IS_LOSS ? 'Counted as losses' : 'Not counted'}</div></div>
+    </div>`;
+  if (wks.length) {
+    html += `<h2>By week</h2><div class="scroll"><table><thead><tr><th>Week</th><th class="num">W</th><th class="num">L</th><th class="num">Pct</th></tr></thead><tbody>`;
+    for (const w of wks.reverse()) { const x = r.weekly[w];
+      html += `<tr><td>Week ${w}</td><td class="num">${x.w}</td><td class="num">${x.l}</td><td class="num">${pct(x.w, x.l)}</td></tr>`; }
+    html += `</tbody></table></div>`;
+  }
+  html += `<h2>Week ${S.week} picks</h2>` + weekChips() + `<div id="pweek"><div class="empty">Loading…</div></div>`;
+  $('app').innerHTML = html;
+  $('back').onclick = () => { S.detail = null; render(); };
+  bindWeekChips();
+  const week = S.week;
+  const fill = () => { if (S.detail === id && S.week === week && $('pweek')) $('pweek').innerHTML = playerWeekTable(r, week); };
+  if (S.board[week]) fill();
+  else loadBoard(week).then(fill).catch(e => { if ($('pweek')) $('pweek').innerHTML = `<div class="empty">Couldn't load picks.<br><small>${esc(e.message || e)}</small></div>`; });
+}
+
+// Every game of the week for one player. Teams stay hidden until kickoff.
+function playerWeekTable(r, week) {
+  const games = S.games.filter(g => g.week === week);
+  if (!games.length) return `<div class="empty">No games this week.</div>`;
+  const picks = {};
+  for (const k of S.board[week]) if (k.player_id === r.id) picks[k.game_id] = k;
+  let html = `<div class="scroll"><table><thead><tr><th>Game</th><th>Status</th><th>Pick</th><th class="num">Result</th></tr></thead><tbody>`;
+  for (const g of games) {
+    const k = picks[g.id], d = new Date(g.kickoff), lk = locked(g);
+    const mine = S.me?.id === r.id ? S.myPicks[g.id] : null;
+    let status, pickTxt, result = '<span class="p-none">—</span>';
+    if (g.state === 'post') status = `Final · ${g.away_score}–${g.home_score}`;
+    else if (g.state === 'in') status = `<span class="down">● ${esc(g.status_detail || 'Live')}</span> · ${g.away_score ?? 0}–${g.home_score ?? 0}`;
+    else status = d.toLocaleDateString(undefined, { weekday: 'short' }) + ' ' + d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+
+    if (!lk) {
+      pickTxt = mine ? `<span style="color:var(--gold);font-weight:700">${esc(mine)}</span> <span class="p-none">(only you see this)</span>`
+              : k ? '🔒 Picked' : '<span class="p-none">Not picked yet</span>';
+    } else if (k?.pick) {
+      pickTxt = `<b>${esc(k.pick)}</b>`;
+      if (g.winner === 'TIE') result = 'Tie';
+      else if (g.winner) result = g.winner === k.pick ? '<span class="p-right">✓ Win</span>' : '<span class="p-wrong">✗ Loss</span>';
+      else if (g.state === 'in') {
+        const a = k.pick === g.home_abbr ? g.home_score : g.away_score, b = k.pick === g.home_abbr ? g.away_score : g.home_score;
+        result = (a ?? 0) > (b ?? 0) ? '<span class="up">Winning</span>' : (a ?? 0) < (b ?? 0) ? '<span class="down">Losing</span>' : 'Tied';
+      }
+    } else {
+      pickTxt = g.winner ? '<span class="p-wrong">missed</span>' : '<span class="p-none">no pick</span>';
+      if (g.winner && MISSED_PICK_IS_LOSS && g.winner !== 'TIE') result = '<span class="p-wrong">✗ Loss</span>';
+    }
+    html += `<tr><td>${esc(g.away_abbr)} @ ${esc(g.home_abbr)}</td><td>${status}</td><td>${pickTxt}</td><td class="num">${result}</td></tr>`;
+  }
+  return html + `</tbody></table></div><p class="hint">🔒 Picked = they've made a pick; the team is revealed at kickoff.</p>`;
+}
+
+// ---------- my picks ----------
+function weekChips(extra = '') {
+  return `<div class="weeks">${weeks().map(w =>
+    `<button class="chip ${w === S.week ? 'on' : ''}" data-week="${w}">Wk ${w}</button>`).join('')}${extra}</div>`;
+}
+function bindWeekChips() {
+  $('app').querySelectorAll('[data-week]').forEach(b => b.onclick = () => { S.week = +b.dataset.week; render(); });
+}
+
+function renderLogin() {
+  const opts = S.players.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('');
+  $('app').innerHTML = `
+    <div class="card login">
+      <h3>Sign in to make picks</h3>
+      <label for="pl">Name</label>
+      <select id="pl"><option value="">Choose your name…</option>${opts}</select>
+      <div id="pinbox" hidden>
+        <label for="pin" id="pinlabel">PIN</label>
+        <div class="hint" id="pinhint" style="margin:0 0 8px"></div>
+        <input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="4–8 digits">
+      </div>
+      <button class="btn" id="go" hidden>Sign in</button>
+      <div class="err" id="err"></div>
+    </div>`;
+  $('pl').onchange = () => {
+    const p = S.players.find(x => x.id === +$('pl').value);
+    $('pinbox').hidden = $('go').hidden = !p;
+    $('err').textContent = ''; $('pin').value = '';
+    if (!p) return;
+    if (p.pin_set) {
+      $('pinlabel').textContent = 'Enter your PIN';
+      $('pinhint').textContent = `${p.name} already has a PIN. Enter it to sign in.`;
+      $('go').textContent = 'Sign in';
+    } else {
+      $('pinlabel').textContent = 'Create your PIN';
+      $('pinhint').textContent = `${p.name} doesn't have a PIN yet. Create one (4–8 digits) — you'll use it every time you sign in.`;
+      $('go').textContent = 'Create PIN & sign in';
+    }
+    $('pin').focus();
+  };
+  const go = async () => {
+    const id = +$('pl').value, pin = $('pin').value.trim();
+    if (!id) return $('err').textContent = 'Choose your name.';
+    $('go').disabled = true; $('err').textContent = '';
+    const { data, error } = await sb.rpc('login', { p_player_id: id, p_pin: pin });
+    $('go').disabled = false;
+    if (error) return $('err').textContent = error.message;
+    if (data !== 'ok') return $('err').textContent = MESSAGES[data] || data;
+    S.me = { id, pin, name: S.players.find(p => p.id === id).name };
+    saveMe(S.me);
+    await refresh();
+  };
+  $('go').onclick = go;
+  $('pin').onkeydown = e => { if (e.key === 'Enter') go(); };
+}
+
+function teamBtn(g, side, pick) {
+  const ab = g[side + '_abbr'], score = g[side + '_score'], isPick = pick === ab;
+  let cls = 'team' + (isPick ? ' picked' : ''), mark = '';
+  if (g.winner) {
+    if (g.winner !== 'TIE' && g.winner !== ab) cls += ' loser';
+    if (isPick) { const right = g.winner === ab; cls += right ? ' right' : ' wrong';
+                  mark = `<span class="mark">${right ? '✓' : '✗'}</span>`; }
+  }
+  return `<button class="${cls}" data-game="${g.id}" data-team="${ab}" ${locked(g) ? 'disabled' : ''}>
+    <span class="sw" style="background:${teamColor(g[side + '_color'])}"></span>
+    <span class="nm"><span class="ab">${esc(ab)}</span><span class="full">${esc(g[side + '_name'])}</span></span>
+    ${mark}${score != null ? `<span class="sc">${score}</span>` : ''}</button>`;
+}
+
+function renderPicks() {
+  const games = S.games.filter(g => g.week === S.week);
+  const open = games.filter(g => !locked(g));
+  const picked = open.filter(g => S.myPicks[g.id]).length;
+  const count = open.length ? `${picked} of ${open.length} open games picked` : 'All games locked';
+  let html = weekChips(`<span class="count">${count}</span>`), lastDay = '';
+  for (const g of games) {
+    const d = new Date(g.kickoff);
+    const day = d.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
+    if (day !== lastDay) { html += `<div class="day">${day}</div>`; lastDay = day; }
+    const time = d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+    const status = g.state === 'pre' ? (locked(g) ? 'Kicking off' : time)
+      : `<span class="${g.state === 'in' ? 'live' : ''}">${esc(g.status_detail || g.state)}</span>`;
+    html += `<div class="game">
+      <div class="meta"><span>${status}</span><span>${locked(g) ? '🔒 Locked' : 'Tap to pick · locks at kickoff'}</span></div>
+      <div class="teams">${teamBtn(g, 'away', S.myPicks[g.id])}<span class="at">@</span>${teamBtn(g, 'home', S.myPicks[g.id])}</div></div>`;
+  }
+  $('app').innerHTML = html || '<div class="empty">No games this week.</div>';
+  bindWeekChips();
+  $('app').querySelectorAll('.team:not(:disabled)').forEach(b => b.onclick = () => pick(b.dataset.game, b.dataset.team));
+}
+
+async function pick(gameId, team) {
+  const prev = S.myPicks[gameId], next = prev === team ? null : team;   // tap again to clear
+  if (next) S.myPicks[gameId] = next; else delete S.myPicks[gameId];
+  render();
+  const { data, error } = await sb.rpc('make_pick', { p_player_id: S.me.id, p_pin: S.me.pin, p_game_id: gameId, p_pick: next });
+  if (error || data !== 'ok') {
+    if (prev) S.myPicks[gameId] = prev; else delete S.myPicks[gameId];
+    toast(error ? error.message : (MESSAGES[data] || data));
+    if (data === 'bad_pin' || data === 'no_pin') { S.me = null; saveMe(null); }
+    if (data === 'game_locked') await refresh(); else render();
+  }
+}
+
+// ---------- overview ----------
+async function loadBoard(week) {
+  const { data, error } = await sb.rpc('get_week_board', { p_week: week });
+  if (error) throw error;
+  S.board[week] = data;
+}
+
+function renderOverview() {
+  const week = S.week;
+  if (!S.board[week]) {
+    $('app').innerHTML = weekChips() + `<div class="empty">Loading…</div>`;
+    bindWeekChips();
+    loadBoard(week).then(() => { if (S.tab === 'overview' && S.week === week) render(); })
+      .catch(e => { $('app').innerHTML = `<div class="empty">Couldn't load picks.<br><small>${esc(e.message || e)}</small></div>`; });
+    return;
+  }
+  const st = computeStats();
+  const season = Object.fromEntries(st.rows.map(r => [r.id, r]));
+  const games = S.games.filter(g => g.week === week);
+  const picks = {};
+  for (const k of S.board[week]) picks[k.game_id + ':' + k.player_id] = k;
+  const shown = S.players.filter(p => !S.hidden.has(p.id));
+
+  // player toggle chips — everyone shown by default, tap to hide
+  let html = weekChips() + `<div class="pchips">` + S.players.map(p => {
+    const r = season[p.id];
+    return `<button class="pchip ${S.hidden.has(p.id) ? 'off' : ''}" data-toggle="${p.id}" title="Tap to ${S.hidden.has(p.id) ? 'show' : 'hide'}">
+      <span class="dot" style="background:${r?.color || 'var(--muted)'}"></span>${esc(p.name)}<span class="rec">${r ? rec(r.w, r.l) : ''}</span></button>`;
+  }).join('') + (S.hidden.size ? `<a class="link" id="showall" style="font-size:13px;margin-left:4px">Show all</a>` : '') + `</div>`;
+
+  if (!games.length) html += `<div class="empty">No games this week.</div>`;
+  else if (!shown.length) html += `<div class="empty">Everyone's hidden. Tap a name to show them.</div>`;
+  else {
+    const wk = Object.fromEntries(shown.map(p => [p.id, { w: 0, l: 0 }]));
+    html += `<div class="swipe" id="swipe">Swipe sideways for more players →</div><div class="scroll" id="boardwrap"><table class="board"><thead><tr><th>Game</th>${shown.map(p => {
+      const r = season[p.id];
+      return `<th title="${esc(p.name)}"><span class="dot" style="background:${r?.color || 'var(--muted)'}"></span><span class="pn">${esc(p.name)}</span>
+        <span class="sub">#${r?.rank ?? '–'} · ${r ? rec(r.w, r.l) : ''}</span></th>`;
+    }).join('')}<th class="num splitcol">Split</th></tr></thead><tbody>`;
+
+    for (const g of games) {
+      const lk = locked(g), d = new Date(g.kickoff);
+      let status;
+      if (g.state === 'post') status = `${g.away_score}–${g.home_score} · Final`;
+      else if (g.state === 'in') status = `<span class="live">${g.away_score ?? 0}–${g.home_score ?? 0} · ${esc(g.status_detail || 'Live')}</span>`;
+      else status = d.toLocaleDateString(undefined, { weekday: 'short' }) + ' ' + d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+      html += `<tr><td class="gm">${esc(g.away_abbr)} @ ${esc(g.home_abbr)}<small>${status}</small></td>`;
+
+      const counts = {};
+      for (const p of shown) {
+        const k = picks[g.id + ':' + p.id];
+        const mine = S.me?.id === p.id ? S.myPicks[g.id] : null;
+        let txt = '—', cls = 'p-none', title = 'No pick yet';
+        if (!lk) {
+          if (mine) { txt = mine; cls = 'p-mine'; title = 'Your pick (hidden from others until kickoff)'; }
+          else if (k) { txt = '🔒'; cls = ''; title = 'Picked — revealed at kickoff'; }
+        } else if (k?.pick) {
+          txt = k.pick; title = '';
+          counts[k.pick] = (counts[k.pick] || 0) + 1;
+          if (g.winner && g.winner !== 'TIE') {
+            const ok = g.winner === k.pick; cls = ok ? 'p-right' : 'p-wrong';
+            ok ? wk[p.id].w++ : wk[p.id].l++;
+          } else if (g.state === 'in') {
+            const mineSc = k.pick === g.home_abbr ? g.home_score : g.away_score;
+            const theirs = k.pick === g.home_abbr ? g.away_score : g.home_score;
+            cls = (mineSc ?? 0) > (theirs ?? 0) ? 'p-live up' : (mineSc ?? 0) < (theirs ?? 0) ? 'p-live down' : 'p-live';
+          } else cls = '';
+        } else if (g.winner) {                       // started, no pick
+          txt = 'missed'; title = MISSED_PICK_IS_LOSS ? 'Missed — counts as a loss' : 'Missed';
+          cls = MISSED_PICK_IS_LOSS ? 'p-wrong' : 'p-none';
+          if (MISSED_PICK_IS_LOSS && g.winner !== 'TIE') wk[p.id].l++;
+        }
+        const shown_ = txt === 'missed' ? '<span class="lg">missed</span><span class="sm">✗</span>' : esc(txt);
+        html += `<td class="cell ${cls}" title="${title}">${shown_}</td>`;
+      }
+      const split = lk ? Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([t, n]) => `${n} ${esc(t)}`).join(' · ') : '';
+      html += `<td class="split splitcol">${split || (lk ? '' : '🔒')}</td></tr>`;
+    }
+    html += `</tbody><tfoot><tr><td><span class="lg">Week ${week}</span><span class="sm">Wk ${week}</span></td>${shown.map(p => `<td>${rec(wk[p.id].w, wk[p.id].l)}</td>`).join('')}<td class="splitcol"></td></tr></tfoot></table></div>`;
+    html += `<p class="hint">🔒 = picked, revealed at kickoff · — = no pick yet${S.me ? ' · <span style="color:var(--gold)">gold</span> = your pick (only you see it before kickoff)' : ''}. Tap a name above to hide or show them.</p>`;
+  }
+  $('app').innerHTML = html;
+  bindWeekChips();
+  $('app').querySelectorAll('[data-toggle]').forEach(b => b.onclick = () => {
+    const id = +b.dataset.toggle;
+    S.hidden.has(id) ? S.hidden.delete(id) : S.hidden.add(id);
+    saveHidden(); render();
+  });
+  const bw = $('boardwrap');
+  if (bw && bw.scrollWidth > bw.clientWidth + 2) $('swipe').style.display = 'block';
+  if ($('showall')) $('showall').onclick = () => { S.hidden.clear(); saveHidden(); render(); };
+}
+
+// ---------- boot ----------
+async function refresh() {
+  try {
+    await loadPublic();
+    S.board = {};
+    if (S.me && !S.players.some(p => p.id === S.me.id)) { S.me = null; saveMe(null); }
+    await loadMine();
+    if (S.week == null || !weeks().includes(S.week)) S.week = currentWeek();
+    render();
+  } catch (e) {
+    console.error(e);
+    $('app').innerHTML = `<div class="empty">Couldn't reach the database.<br><small>${esc(e.message || e)}</small></div>`;
+  }
+}
+
+S.me = loadMe();
+refresh();
+// Re-tally every minute (skip while someone is typing on the sign-in form).
+setInterval(() => { if (!document.hidden && !(S.tab === 'picks' && !S.me)) refresh(); }, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !(S.tab === 'picks' && !S.me)) refresh(); });
+</script>
+</body>
+</html>
