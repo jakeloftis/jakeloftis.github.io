@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PoE 2 crafting guide</title>
+<meta name="claude:search" content="A one-page Path of Exile 2 version 1.0 crafting guide. It walks through a standard eight-step craft, then lists every crafting resource with an icon (drawn, or the game's own icon files when you add them) and a link to poe2db: orbs, shards, quality tools, essences, omens, abyssal bones, catalysts, augments, Vaal currency and the Conquerors of Wraeclast league's Forgemark and Bloodmark materials. Dark stone-and-crimson styling like a game codex or cheat sheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2ece1,#17130f);--ink:light-dark(#1c1712,#ece3d4);--mute:light-dark(#5d5246,#b3a796);--card:light-dark(#fffaf2,#211b16);--line:light-dark(#d9cdbb,#3a3028);--acc:#c4352b;--sup:light-dark(#2f6e66,#7fb9ae);--band:light-dark(#e6dccd,#1f1915)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;line-height:1.05;margin:0}
+h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:10px}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{max-width:70ch;color:var(--mute);margin:0 0 20px}
+a{color:var(--sup)}
+svg.ic{width:44px;height:44px;flex:none;display:block}
+.icw{width:44px;height:44px;flex:none;display:block}
+.icw img{width:44px;height:44px;object-fit:contain;display:none}
+.icw.has img{display:block}.icw.has svg{display:none}
+.it b a{color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.it b a:hover{text-decoration-color:currentColor}
+html{scroll-padding-top:76px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+header.band,#standard{background:light-dark(#1c1712,#0f0c0a)!important;color:#ece3d4}
+header.band{padding-bottom:clamp(20px,3vw,36px)}
+header h1{font-size:clamp(34px,5vw,52px);margin-bottom:12px}
+header p{color:#c9bca9;max-width:66ch;margin:0}
+#standard h2{margin-bottom:18px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px;list-style:none;padding:0;margin:0}
+.steps li{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;align-items:center;align-content:start;background:#221b16;border:1px solid #3a3028;border-radius:10px;padding:14px}
+.steps .n{font-family:Cinzel,serif;font-size:22px;color:var(--acc);width:22px;flex:none}
+.steps .ics{display:flex;gap:6px}
+.steps li>div:last-child{grid-column:1/-1}
+.steps b{display:block;color:#f4ead9}
+.steps span{color:#c9bca9;font-size:15px}
+.steps details{margin-top:10px;border-top:1px solid #3a3028;padding-top:8px}
+.steps summary{cursor:pointer;color:#f08a7e;font-weight:600;font-size:15px;min-height:32px;display:flex;align-items:center;list-style:none}
+.steps summary::-webkit-details-marker{display:none}
+.steps summary::before{content:'+';display:inline-block;width:18px;font-weight:700}
+.steps details[open] summary::before{content:'\2212'}
+.steps summary:focus-visible{outline:2px solid var(--acc);border-radius:4px}
+.steps details p{color:#ddd1c0;font-size:15px;margin:8px 0 0;line-height:1.55}
+.steps{align-items:start}
+nav.scroll{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:12px max(5vw,16px);background:var(--band);border-bottom:1px solid var(--line)}
+nav.scroll a{flex:none;white-space:nowrap;padding:8px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:14px}
+nav.scroll a:focus-visible{outline:2px solid var(--acc)}
+@media(max-width:600px){nav.scroll{gap:6px;padding:8px 10px}nav.scroll a{padding:5px 10px;font-size:13px}}
+</style>
+<header class="band"><div class="wrap">
+<h1>Path of Exile 2 crafting, step by step</h1>
+<p>The standard 1.0 craft builds a rare one safe step at a time: guaranteed mods first, random ones after, then locks and polish. Every resource used below is listed further down the page.</p>
+</div></header>
+<nav class="scroll" id="nav" aria-label="Sections"><a href="#standard">Standard craft</a><a href="#basics">Rarity basics</a><a href="#orbs">Core orbs</a><a href="#shards">Shards</a><a href="#quality">Quality and sockets</a><a href="#essences">Essences</a><a href="#omens">Omens</a><a href="#desecration">Desecration</a><a href="#catalysts">Catalysts</a><a href="#augments">Augments</a><a href="#vaal">Vaal and corruption</a><a href="#other">Other systems</a><a href="#league">League: Forgemarks</a><a href="#sources">Sources</a></nav>
+<section class="band" id="standard"><div class="wrap">
+<h2>Standard craft in eight steps</h2>
+<ol class="steps" id="steps"></ol>
+</div></section>
+
+<style>
+.rar{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.rar div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.rar b{font-family:Cinzel,serif;font-size:20px;display:block}
+.rule{margin-top:16px;padding:14px 16px;border-left:4px solid var(--acc);background:var(--card);border-radius:0 10px 10px 0}
+</style>
+<section class="band" id="basics"><div class="wrap">
+<h2>Item level decides what can roll</h2>
+<p class="lede">Every modifier has a minimum item level, so start from a base with a high item level. A rare holds up to three prefixes and three suffixes.</p>
+<div class="rar">
+<div><b style="color:light-dark(#555,#ddd)">Normal</b>White. No mods. Start of every craft.</div>
+<div><b style="color:light-dark(#2f55c9,#8aa6ff)">Magic</b>Blue. Up to 2 mods: 1 prefix and 1 suffix.</div>
+<div><b style="color:light-dark(#9a7a00,#e8cf5a)">Rare</b>Yellow. Up to 6 mods: 3 prefixes and 3 suffixes.</div>
+<div><b style="color:light-dark(#8a5a1f,#c98a4b)">Unique</b>Fixed mods. Made with Orb of Chance or found.</div>
+</div>
+<p class="rule"><b>Greater and Perfect orbs</b> set a minimum modifier level: Transmutation and Augmentation 44 and 70; Regal, Exalted and Chaos 35 and 50. Use them on high item level bases to skip weak rolls.</p>
+</div></section>
+
+<style>
+.list{align-items:start;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:10px}
+.it{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+.it b{display:block}
+.it i{font-style:normal;font-size:13px;color:var(--sup);display:block}
+.it span{font-size:15px;color:var(--mute)}
+.it details,details.sec{margin-top:8px}
+details.sec{margin:0 0 18px;max-width:70ch}
+.it summary,details.sec summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:14px;min-height:32px;display:flex;align-items:center;list-style:none}
+.it summary::-webkit-details-marker,details.sec summary::-webkit-details-marker{display:none}
+.it summary::before,details.sec summary::before{content:'+';display:inline-block;width:16px;font-weight:700}
+.it details[open] summary::before,details.sec[open] summary::before{content:'\2212'}
+.it summary:focus-visible,details.sec summary:focus-visible{outline:2px solid var(--acc);border-radius:4px}
+.it details p,details.sec p{font-size:15px;margin:6px 0 0;color:var(--ink)}
+#league .it details p,#league details.sec p{color:#f1e4d6}
+#league .it summary,#league details.sec summary{color:#f08a7e}
+section:nth-of-type(even){background:var(--band)}
+</style>
+<section class="band" id="orbs"><div class="wrap">
+<h2>Core orbs change rarity and mods</h2>
+<p class="lede">Each orb works on one rarity. Using it on the wrong one does nothing.</p>
+<div class="list" id="orbList"></div>
+</div></section>
+
+<section class="band" id="shards"><div class="wrap">
+<h2>Ten shards make one orb</h2>
+<p class="lede">Shards drop and come from salvaging. Ten of a kind combine into the full orb automatically.</p>
+<div class="list" id="shardList"></div>
+</div></section>
+
+<section class="band" id="quality"><div class="wrap">
+<h2>Quality and sockets come last</h2>
+<p class="lede">Item quality can now reach 50% (up from 40%). Augment sockets hold runes, soul cores and talismans.</p>
+<div class="list" id="qualList"></div>
+</div></section>
+
+<section class="band" id="essences"><div class="wrap">
+<h2>Essences guarantee one mod</h2>
+<p class="lede">Essences drop from Essence monsters. Each one adds a specific modifier, which depends on the item slot.</p>
+<div class="list" id="essList"></div>
+</div></section>
+
+<style>
+.og{margin-top:18px}
+.og h3{font-size:20px;margin:0 0 10px}
+</style>
+<section class="band" id="omens"><div class="wrap">
+<h2>Omens steer your next orb</h2>
+<p class="lede">Keep an omen in your inventory and right-click to activate it. It changes the next matching action, then it's used up.</p>
+<div class="og"><h3>Crafting omens</h3><div class="list" id="omenCraft"></div></div>
+<div class="og"><h3>Desecration omens</h3><div class="list" id="omenDes"></div></div>
+</div></section>
+
+<style>
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 18px}
+.flow div{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:15px}
+.flow em{color:var(--acc);font-style:normal;font-weight:600}
+</style>
+<section class="band" id="desecration"><div class="wrap">
+<h2>Desecration adds an Abyssal mod you choose</h2>
+<p class="lede">Bones add a hidden Desecrated mod to a rare. You reveal it at the Well of Souls and pick one of three options. Desecrated mods include special lines (Amanamu, Kurgal and Ulaman) that normal orbs can't roll.</p>
+<div class="flow"><div>Rare with an open slot</div><em>→</em><div>Apply a bone</div><em>→</em><div>Well of Souls: pick 1 of 3</div><em>→</em><div>Done: one desecration per item</div></div>
+<div class="list" id="boneList"></div>
+<p class="rule">If the item is already full, desecration removes a random mod to make room, so desecrate while a slot is open. Gnawed bones only work up to item level 64. Ancient bones roll a mod of level 40 or higher and drop from every Vessel of Kulemak kill.</p>
+</div></section>
+
+<section class="band" id="catalysts"><div class="wrap">
+<h2>Catalysts boost one mod type on jewellery</h2>
+<p class="lede">Catalysts add quality to rings and amulets that strengthens one kind of mod, replacing any other quality type. They drop from Breach. Refined versions work on jewels.</p>
+<details class="sec"><summary>How it works</summary><p>Each catalyst adds quality of its own type, and that quality raises the values of matching mods. Using a different catalyst replaces the existing quality type, so stick to one per item.</p><p>Omen of Catalysing Exaltation turns that quality into crafting power: the next Exalted Orb uses up all the catalyst quality to make a mod of that type more likely. Build up quality first, then exalt.</p></details>
+<div class="list" id="catList"></div>
+</div></section>
+
+<section class="band" id="augments"><div class="wrap">
+<h2>Augments fill sockets for flat bonuses</h2>
+<p class="lede">An Artificer's Orb adds an Augment Socket. Augments are permanent once socketed and don't count toward the six-mod limit.</p>
+<div class="list" id="augList"></div>
+</div></section>
+
+<section class="band" id="vaal"><div class="wrap">
+<h2>Corruption is final</h2>
+<p class="lede">A Vaal Orb changes an item unpredictably and corrupts it, so most currency stops working on it. Use it last, or only on items you have duplicates of.</p>
+<div class="list" id="vaalList"></div>
+</div></section>
+
+<section class="band" id="other"><div class="wrap">
+<h2>Other crafting systems</h2>
+<p class="lede">Fracturing, mirrors and the Expedition and Delirium materials.</p>
+<div class="list" id="otherList"></div>
+</div></section>
+
+<style>
+#league{background:light-dark(#2a1210,#1a0b0a)!important;color:#f1e4d6}
+#league .lede{color:#d8c3b2}
+#league .it{background:#2f1816;border-color:#5a2a25}
+#league .it span{color:#d8c3b2}
+#league .it i{color:#f08a7e}
+#league .rule{background:#2f1816;color:#f1e4d6}
+#league .flow div{background:#2f1816;border-color:#5a2a25;color:#f1e4d6}
+#league h3{font-size:20px;margin:22px 0 10px}
+</style>
+<section class="band" id="league"><div class="wrap">
+<h2>League crafting: Forgemarks and reforging</h2>
+<p class="lede">Conquerors of Wraeclast adds reforging. You get the bench from Varric's quest in Act 1. Materials come from castle and fortification treasuries and from quests.</p>
+<div class="flow"><div>Apply a material to a mod you don't want</div><em>→</em><div>It becomes a Forgemark</div><em>→</em><div>Reforge at Varric's Reforging Bench</div><em>→</em><div>Each mark becomes a new random <b>fractured</b> mod</div></div>
+<p class="rule">One go per item: once reforged, the item can't be reforged again, and an item that already has a fractured mod can't take Forgemarks. Fractured mods stay through every later craft. An item can carry any number of Forgemarks.</p>
+<h3>Forgemark materials</h3>
+<div class="list" id="forgeList"></div>
+<h3>Bloodmarks</h3>
+<p class="lede">A Bloodvial puts a Bloodmark on a suffix you choose. Reforging reveals an exclusive Bloodforged mod. Only one per item.</p>
+<details class="sec"><summary>How it works</summary><p>Choose the suffix to sacrifice and apply the Bloodvial for that slot. It becomes a Bloodmark. When you reforge, it turns into a Bloodforged mod that normal crafting can’t roll.</p><p>An item only reforges once, so put your Forgemarks and your Bloodmark on together before you go to the bench.</p></details>
+<div class="list" id="bloodList"></div>
+</div></section>
+
+<style>
+#sources ul{padding-left:20px;margin:0}
+#sources li{margin:4px 0}
+.note{font-size:14px;color:var(--mute)}
+</style>
+<section class="band" id="sources"><div class="wrap">
+<h2>Sources</h2>
+<ul>
+<li><a href="https://gamertagmythras.com/blog/path-of-exile-2/path-of-exile-2-currency-guide">Path of Exile 2 currency guide (1.0), GamerTag Mythras</a></li>
+<li><a href="https://allthings.how/path-of-exile-2-crafting-guide/">Path of Exile 2 crafting guide (1.0), All Things How</a></li>
+<li><a href="https://metabot.gg/en/path-of-exile-2/1-0/conquerors-of-wraeclast">Conquerors of Wraeclast league guide, Metabot</a></li>
+<li><a href="https://conquestcapped.com/guides/path-of-exile-2/crafting/">PoE 2 crafting guide (1.0), Conquest Capped</a></li>
+<li><a href="https://conquestcapped.com/guides/path-of-exile-2/abyssal-bones/">All PoE 2 Abyssal Bones, Conquest Capped</a></li>
+<li><a href="https://outputlag.com/news/path-of-exile-2s-1-0-0c-patch-breaks-loot-filters-by-renaming-three-currencies-but-neversink-already-has-the-fix/">1.0.0c renames the Crimson materials, Outputlag</a></li>
+<li><a href="https://conquestcapped.com/guides/path-of-exile-2/patch-notes-1-0/">1.0 patch notes summary, Conquest Capped</a></li>
+</ul>
+<p class="note">The drawn icons were made for this page. The game's own icons appear only when you add the files yourself. Written for patch 1.0.0c, December 2026.</p>
+</div></section>
+
+<script>
+{
+const C={red:['#e05a4e','#7a1a14'],blue:['#6f9cff','#1d3a8a'],teal:['#7fd6c6','#1d5c54'],gold:['#ffe08a','#9a6a10'],silver:['#f2f2f2','#7c838c'],violet:['#c49bff','#4a2a8a'],green:['#9be07a','#2e6a1c'],bone:['#f3e7c9','#9c8a63'],brown:['#d7a46a','#6a3d17'],black:['#8a8a8a','#1a1a1a'],orange:['#ffb36b','#a1470f'],pink:['#ff9ec4','#8a2450'],ice:['#dff6ff','#4b8fb0']};
+let uid=0;
+function ic(shape,col,glyph=''){
+ const [a,b]=C[col]||C.silver,g='g'+(++uid);
+ const grad=`<defs><radialGradient id="${g}" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient></defs>`;
+ const t=glyph?`<text x="22" y="27.5" text-anchor="middle" font-family="Cinzel,Georgia,serif" font-weight="700" font-size="${glyph.length>1?11:15}" fill="#fff" stroke="rgba(0,0,0,.45)" stroke-width=".6" paint-order="stroke">${glyph}</text>`:'';
+ const sh='<ellipse cx="22" cy="41" rx="12" ry="2.4" fill="rgba(0,0,0,.25)"/>';
+ const S={
+  orb:`${sh}<circle cx="22" cy="21" r="16" fill="url(#${g})" stroke="${b}"/><ellipse cx="16" cy="14" rx="5" ry="3" fill="#fff" opacity=".45"/>`,
+  shard:`${sh}<path d="M22 4 L33 24 L24 39 L12 28 Z" fill="url(#${g})" stroke="${b}"/><path d="M22 4 L24 39" stroke="#fff" opacity=".35"/>`,
+  essence:`${sh}<path d="M22 3 C30 13 35 19 35 26 A13 13 0 0 1 9 26 C9 19 14 13 22 3Z" fill="url(#${g})" stroke="${b}"/><path d="M17 22 C17 18 19 15 22 12" stroke="#fff" opacity=".5" fill="none" stroke-width="2"/>`,
+  omen:`${sh}<path d="M22 4 L37 12.5 L37 29.5 L22 38 L7 29.5 L7 12.5Z" fill="url(#${g})" stroke="${b}"/><path d="M13 21 Q22 12 31 21 Q22 30 13 21Z" fill="#fff" opacity=".8"/><circle cx="22" cy="21" r="3.2" fill="${b}"/>`,
+  bone:`${sh}<g transform="rotate(-35 22 21)"><rect x="11" y="18" width="22" height="7" rx="3" fill="url(#${g})" stroke="${b}"/><circle cx="10" cy="17" r="4.5" fill="url(#${g})" stroke="${b}"/><circle cx="10" cy="26" r="4.5" fill="url(#${g})" stroke="${b}"/><circle cx="34" cy="17" r="4.5" fill="url(#${g})" stroke="${b}"/><circle cx="34" cy="26" r="4.5" fill="url(#${g})" stroke="${b}"/></g>`,
+  drop:`${sh}<path d="M22 4 C29 15 33 20 33 26 A11 11 0 0 1 11 26 C11 20 15 15 22 4Z" fill="url(#${g})" stroke="${b}"/><circle cx="18" cy="25" r="3" fill="#fff" opacity=".45"/>`,
+  rune:`${sh}<rect x="8" y="7" width="28" height="30" rx="7" fill="url(#${g})" stroke="${b}"/><path d="M22 12 V32 M16 17 L22 22 L28 17 M16 27 L22 22 L28 27" stroke="#fff" opacity=".7" fill="none" stroke-width="1.6"/>`,
+  core:`${sh}<path d="M15 6 H29 L37 14 V28 L29 36 H15 L7 28 V14Z" fill="url(#${g})" stroke="${b}"/><path d="M15 6 L22 21 L29 6 M7 28 L22 21 L37 28" stroke="#fff" opacity=".35" fill="none"/>`,
+  ingot:`${sh}<path d="M8 32 L13 16 H31 L36 32Z" fill="url(#${g})" stroke="${b}"/><path d="M13 16 L16 21 H28 L31 16" fill="#fff" opacity=".25"/>`,
+  hide:`${sh}<path d="M12 8 Q22 12 32 8 Q35 16 31 22 Q36 30 32 36 Q22 32 12 36 Q8 30 13 22 Q8 16 12 8Z" fill="url(#${g})" stroke="${b}"/>`,
+  nugget:`${sh}<path d="M9 26 Q8 16 17 12 Q24 7 31 12 Q37 17 35 26 Q32 34 22 34 Q12 34 9 26Z" fill="url(#${g})" stroke="${b}"/><ellipse cx="18" cy="17" rx="4" ry="2.5" fill="#fff" opacity=".5"/>`,
+  vial:`${sh}<rect x="18" y="4" width="8" height="7" rx="1.5" fill="${b}"/><path d="M18 11 H26 V16 Q34 20 34 28 A12 10 0 0 1 10 28 Q10 20 18 16Z" fill="url(#${g})" stroke="${b}"/>`,
+  scroll:`${sh}<rect x="9" y="10" width="26" height="22" rx="3" fill="url(#${g})" stroke="${b}"/><circle cx="9" cy="21" r="4" fill="${b}"/><circle cx="35" cy="21" r="4" fill="${b}"/><path d="M14 17 H30 M14 22 H30 M14 27 H25" stroke="${b}" opacity=".6"/>`,
+  tool:`${sh}<path d="M10 30 L28 8 L35 14 L17 36Z" fill="url(#${g})" stroke="${b}"/><path d="M12 30 L28 11" stroke="#fff" opacity=".4"/>`,
+  mirror:`${sh}<ellipse cx="22" cy="20" rx="11" ry="15" fill="${b}"/><ellipse cx="22" cy="20" rx="8.5" ry="12.5" fill="url(#${g})"/><path d="M17 12 L24 27" stroke="#fff" opacity=".6" stroke-width="2"/>`,
+  lock:`${sh}<path d="M15 19 V13 A7 7 0 0 1 29 13 V19" stroke="${b}" stroke-width="3" fill="none"/><rect x="10" y="18" width="24" height="18" rx="4" fill="url(#${g})" stroke="${b}"/><circle cx="22" cy="27" r="3" fill="${b}"/>`,
+  socket:`${sh}<circle cx="22" cy="21" r="16" fill="${b}"/><circle cx="22" cy="21" r="10" fill="url(#${g})" stroke="#000" stroke-opacity=".4"/>`,
+  ring:`${sh}<circle cx="22" cy="23" r="11" fill="none" stroke="url(#${g})" stroke-width="5"/><path d="M17 8 L22 3 L27 8 L22 13Z" fill="url(#${g})" stroke="${b}"/>`
+ };
+ return `<svg class="ic" viewBox="0 0 44 44" aria-hidden="true">${grad}${S[shape]}${t}</svg>`;
+}
+/* ================================================================
+   HOW TO USE THE GAME'S OWN ICONS
+   1. Save this page as an .html file and make a folder called
+      "icons" beside it (change ICON_DIR below to use another folder).
+   2. Download each icon file from the wiki. Every name was checked against
+      the wiki on 18 Dec 2026. Keep the wiki's file name, e.g. "Orb of Transmutation inventory icon.png".
+   3. Open the page in your browser. Every icon that's in the folder
+      replaces its drawing. Any icon that's missing keeps the drawing.
+   To change which file a card uses, edit the last name on its line
+   (the item name). The file name is "<item name> inventory icon.png".
+   ================================================================ */
+const ICON_DIR='icons/';
+const ICON_SUFFIX=' inventory icon.png';
+
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const plain=s=>String(s).replace(/[\u2018\u2019]/g,"'");
+const file=item=>plain(item)+ICON_SUFFIX;
+const db=item=>'https://poe2db.tw/us/'+encodeURIComponent(plain(item).replace(/'/g,'').replace(/ /g,'_'));
+const wikiFile=item=>'https://www.poe2wiki.net/wiki/File:'+encodeURIComponent(file(item).replace(/ /g,'_'));
+const used=new Map();
+function pic(shape,col,glyph,item){
+ if(!item)return ic(shape,col,glyph);
+ used.set(plain(item),1);
+ return `<span class="icw">${ic(shape,col,glyph)}<img class="gi" alt="" src="${esc(ICON_DIR+encodeURIComponent(file(item)))}"></span>`;
+}
+/* Longer explanations, opened by "How it works" on the card with this exact name */
+const MORE={
+ 'Fracturing Orb':['It needs a Rare with at least four mods that can be fractured. Desecrated mods don\u2019t count. It picks one of them at random and locks it for good: no orb can remove or change it afterwards.','Use it only when you\u2019d be happy for any of those mods to be the locked one. An item with a fractured mod can\u2019t take Forgemarks, so fracture after reforging, never before.'],
+ "Hinekora's Lock":['Use it on an item, then hover a currency over the item to see exactly what that currency would do. If you like the result, use the currency and you get what you saw. If not, don\u2019t use it.','Any change to the item uses the lock up. It\u2019s expensive, so save it for the step that matters most on a valuable item.'],
+ 'Perfect and Corrupted Essences':['Unlike lower essences, these go on a Rare. They remove a random mod and add the guaranteed one, so they\u2019re a repair tool for a finished item that\u2019s missing a key mod.','Activate Omen of Sinistral Crystallisation or Dextral Crystallisation first to make sure the mod removed is a prefix or a suffix, so a mod you want isn\u2019t the one that goes.'],
+ 'Special Essences (Hysteria, the Abyss)':['Like Perfect Essences, they work on a Rare by replacing a random mod. Their mods are often ones normal crafting can\u2019t roll. The Crystallisation omens control which side loses a mod.'],
+ 'Omen of Light':['Activate it, then use an Orb of Annulment. Only the desecrated mod can be removed, so your other mods are safe. It\u2019s the way to clear a bad desecration and free that slot.'],
+ 'Omen of Putrefaction':['It changes every mod on the item, not just one, so whatever you had is gone. Only use it on a base you\u2019d otherwise throw away, never on an item with mods you want to keep.'],
+ 'Omen of Sinistral Necromancy':['Activate it before applying a bone. The desecrated mod will be a prefix, which matters when your open slot is a prefix. Dextral Necromancy does the same for suffixes.'],
+ 'Omen of Abyssal Echoes':['Activate it before revealing at the Well of Souls. If none of the three options suits you, you can reroll them once.'],
+ "Architect's Orb":['It works on items that are already corrupted, where most currency doesn\u2019t. The result can be an improvement or the item can be destroyed, so only use it on spares.'],
+ "Yaomac's Orb of Sacrifice":['Each Orb of Sacrifice works on one kind of corrupted item: Yaomac\u2019s for weapons and quivers, Kopec\u2019s for armour, Kamasa\u2019s for jewellery, Yugul\u2019s for jewels.','It makes the corruption enchantment stronger but removes a random mod, so it suits items whose corruption matters more than their weakest mod.'],
+ 'Ancient Augments':['You can only have one Ancient augment socketed on your character at a time, across all your gear. Pick the one with the biggest effect for your build.'],
+ 'Orb of Extraction':['It\u2019s the only way to get augments back, and it destroys the item to do it. Socket-bound augments, including legacy runes, are lost with the item.'],
+ 'Sanguar Resin':['Upgrading Forgemarks are campaign items. They drop in Acts 1 and 2 and only work on items up to item level 35. Mark a mod and reforge, and it comes back one tier higher instead of being replaced.'],
+ 'Sanguar Thread':['The armour and belt version of Sanguar Resin: Acts 1 and 2, items up to item level 35, raises the marked mod one tier on reforge.'],
+ 'Sanguar Oil':['The amulet and ring version of Sanguar Resin: Acts 1 and 2, items up to item level 35, raises the marked mod one tier on reforge.']
+};
+/* Each line: [drawing, colour, letter, name shown, used on, what it does, in-game item for icon + link]
+   Leave the last value out when the name shown is already one in-game item. Use null for no item. */
+const card=([shape,col,glyph,name,use,what,item])=>{
+ const it=item===undefined?name:item;
+ const title=it?`<a href="${esc(db(it))}" target="_blank" rel="noopener">${esc(name)}</a>`:esc(name);
+ const more=MORE[name];
+ return `<div class="it">${pic(shape,col,glyph,it)}<div><b>${title}</b>${use?`<i>${esc(use)}</i>`:''}<span>${esc(what)}</span>${more?`<details><summary>How it works</summary>${more.map(p=>`<p>${esc(p)}</p>`).join('')}</details>`:''}</div></div>`;
+};
+const fill=(id,rows)=>{document.getElementById(id).innerHTML=rows.map(card).join('')};
+
+const steps=[
+ [[['orb','silver','',null]],'Pick a good base','High item level, so top-tier mods can roll.',[
+  'Start with a Normal (white) item. Item level decides which mod tiers can roll: a low item level base can never get the best tiers, however much currency you spend. Bases from higher-level maps have higher item levels.',
+  'Pick the base type for its defences or damage. A higher required level usually means better base stats, such as more Energy Shield. Check it\u2019s the right type for your build before you spend anything on it.'
+ ]],
+ [[['orb','blue','T','Orb of Transmutation'],['orb','blue','A','Orb of Augmentation']],'Transmute and Augment','Aim for two good mods. Greater and Perfect versions skip weak rolls.',[
+  'An Orb of Transmutation makes the item Magic with one mod. An Orb of Augmentation adds a second, so you get one prefix and one suffix.',
+  'Greater versions only roll mods of level 44 or higher, and Perfect versions 70 or higher. On a high item level base they skip the weak tiers.',
+  'If both mods are bad, start again on a new base rather than pushing on. These two mods are the foundation of everything after.'
+ ]],
+ [[['essence','violet','','Essence of the Body']],'Essence for the third mod','Turns it rare and guarantees a mod you need.',[
+  'Use a Lesser, standard or Greater Essence on the Magic item. It keeps your two mods, makes the item Rare and adds the Essence\u2019s mod, which is guaranteed.',
+  'Choose the Essence for the mod you need most and are least likely to roll by luck, such as Essence of the Body for life. Greater Essences give a higher tier of the same mod.',
+  'Perfect and Corrupted Essences work differently: they go on a Rare and replace a random mod, so they\u2019re for later fixes, not this step.'
+ ]],
+ [[['orb','gold','E','Exalted Orb'],['omen','gold','','Omen of Greater Exaltation']],'Double Exalt','Omen of Greater Exaltation makes one Exalted Orb add two mods.',[
+  'Right-click an Omen of Greater Exaltation in your inventory to activate it, then use an Exalted Orb on the item. It adds two random mods instead of one, taking the item from three mods to five.',
+  'Stop at five. A rare holds six mods at most, and the last slot is saved for step 5, where you choose the mod instead of rolling it.',
+  'The two new mods are random, but step 6 can replace any you don\u2019t like. Greater and Perfect Exalted Orbs (mod level 35+ and 50+) cut out weak rolls. If you need a specific mod type, Omen of Sinistral Exaltation adds only a prefix and Omen of Dextral Exaltation only a suffix.'
+ ]],
+ [[['bone','bone','','Preserved Rib']],'Desecrate the last slot','Apply a bone, then pick one of three mods at the Well of Souls.',[
+  'Use the bone that matches the slot: a Jawbone for a weapon or quiver, a Rib for armour, a Collarbone for an amulet, ring or belt. The item gets a hidden Desecrated mod.',
+  'Take it to the Well of Souls to reveal it. You choose one of three options. An Omen of Abyssal Echoes lets you reroll the three choices once.',
+  'Desecrate while a slot is still open: on a full item it removes a random mod to make room. Only one desecration per item. Omen of Sinistral Necromancy or Dextral Necromancy forces the new mod to be a prefix or suffix, and Ancient bones only offer mods of level 40 or higher.'
+ ]],
+ [[['ingot','red','','Crimson Iron'],['hide','red','','Scarlet Hide']],'Forgemark the bad mods','Mark every mod you dislike, then reforge once at Varric\u2019s bench. New mods are fractured.',[
+  'Use the material that matches the slot (Iron for weapons and quivers, Hide for armour and belts, Gold for amulets and rings, Raw Bloodstone for jewels) on each mod you want gone. Each one becomes a Forgemark.',
+  'Reforge at Varric\u2019s Reforging Bench. Every Forgemark turns into a new random mod that is fractured, so it\u2019s locked in for good. Greater materials give mods of level 35 or higher, and Perfect materials 50 or higher.',
+  'You get one reforge per item, so mark everything you want replaced before you go. An item that already has a fractured mod can\u2019t take Forgemarks.'
+ ]],
+ [[['tool','silver','',"Armourer's Scrap"],['socket','teal','',"Artificer's Orb"]],'Quality and sockets','Quality up to 50%, Artificer\u2019s Orb for sockets, then a rune or soul core.',[
+  'Add quality with the currency for the item type: Armourer\u2019s Scrap for armour, Blacksmith\u2019s Whetstone for martial weapons, Arcanist\u2019s Etcher for wands, staves and sceptres. Quality now goes up to 50% and raises the item\u2019s base defences or damage.',
+  'An Artificer\u2019s Orb adds an Augment Socket. Put a rune, soul core or talisman in it. Augments don\u2019t take up one of the six mod slots.',
+  'Socketing is permanent. To get an augment back, an Orb of Extraction returns it but destroys the item.'
+ ]],
+ [[['orb','red','V','Vaal Orb']],'Vaal only if you can lose it','Corruption is a gamble. Divine your values first.',[
+  'A Vaal Orb corrupts the item with a random result: sometimes a bonus, sometimes nothing, sometimes worse. Once corrupted, most crafting currency stops working on it, so you can\u2019t fix a bad result.',
+  'Only corrupt an item you have a spare of, such as a second copy of a unique or a rare you could easily replace. If it goes badly you still have the original. If it goes well you\u2019ve upgraded.',
+  'Use Divine Orbs first until the mod values are where you want them. An Omen of Corruption guarantees the Vaal Orb changes something, but the change can still be bad.'
+ ]]
+];
+document.getElementById('steps').innerHTML=steps.map(([ics,t,d,more],i)=>`<li><span class="n">${i+1}</span><div class="ics">${ics.map(x=>pic(...x)).join('')}</div><div><b>${esc(t)}</b><span>${esc(d)}</span><details><summary>How it works</summary>${more.map(p=>`<p>${esc(p)}</p>`).join('')}</details></div></li>`).join('');
+
+fill('orbList',[
+ ['scroll','bone','','Scroll of Wisdom','Any unidentified item','Identifies an item so you can see its mods.'],
+ ['orb','blue','T','Orb of Transmutation','Normal','Makes it Magic with one mod. Greater: min mod level 44. Perfect: 70.'],
+ ['orb','blue','A','Orb of Augmentation','Magic','Adds a random mod (magic items hold two). Greater: 44. Perfect: 70.'],
+ ['orb','gold','R','Regal Orb','Magic','Makes it Rare, keeps its mods and adds one. Greater: 35. Perfect: 50.'],
+ ['orb','orange','Al','Orb of Alchemy','Normal or Magic','Makes it Rare with four random mods, dropping any it had.'],
+ ['orb','gold','E','Exalted Orb','Rare','Adds a random mod, up to six. Greater: 35. Perfect: 50.'],
+ ['orb','pink','C','Chaos Orb','Rare','Removes a random mod and adds a new one. Greater: 35. Perfect: 50.'],
+ ['orb','silver','An','Orb of Annulment','Magic or Rare','Removes a random mod. Best paired with an omen.'],
+ ['orb','gold','D','Divine Orb','Magic or Rare','Rerolls the numbers on existing mods.'],
+ ['orb','teal','Ch','Orb of Chance','Normal','Upgrades it to Unique, or destroys it.'],
+ ['orb','silver','Ar',"Artificer's Orb",'Martial weapons, wands, staves, armour','Adds an Augment Socket.'],
+ ['orb','violet','F','Fracturing Orb','Rare with 4+ fracturable mods','Permanently locks one random mod. Desecrated mods can\u2019t be fractured.'],
+ ['lock','gold','',"Hinekora's Lock",'Any item','Previews the result of the next currency. Changing the item removes the preview.'],
+ ['mirror','ice','','Mirror of Kalandra','Non-unique equipment','Creates a mirrored copy that can\u2019t be modified.']
+]);
+fill('shardList',[
+ ['shard','blue','','Transmutation Shard','10 make 1','Orb of Transmutation.'],
+ ['shard','gold','','Regal Shard','10 make 1','Regal Orb.'],
+ ['shard','teal','','Chance Shard','10 make 1','Orb of Chance.'],
+ ['shard','silver','',"Artificer's Shard",'10 make 1',"Artificer's Orb. Salvage socketed items to get them."]
+]);
+fill('qualList',[
+ ['tool','silver','',"Blacksmith's Whetstone",'Martial weapons','Adds quality.'],
+ ['ingot','silver','',"Armourer's Scrap",'Armour','Adds quality.'],
+ ['tool','violet','',"Arcanist's Etcher",'Wands, staves, sceptres','Adds quality.'],
+ ['orb','ice','',"Glassblower's Bauble",'Flasks','Adds quality.'],
+ ['shard','teal','',"Gemcutter's Prism",'Skill gems','Adds quality.'],
+ ['ring','gold','3',"Lesser Jeweller's Orb",'Skill gem','Sets it to 3 support sockets.'],
+ ['ring','gold','4',"Greater Jeweller's Orb",'Skill gem','Sets it to 4 support sockets.'],
+ ['ring','gold','5',"Perfect Jeweller's Orb",'Skill gem','Sets it to 5 support sockets.']
+]);
+fill('essList',[
+ ['essence','blue','','Lesser, standard and Greater Essences','Magic','Make it Rare and add one guaranteed mod.','Greater Essence of the Body'],
+ ['essence','red','','Perfect and Corrupted Essences','Rare','Remove a random mod and add the guaranteed one.','Perfect Essence of the Body'],
+ ['essence','violet','','Special Essences (Hysteria, the Abyss)','Rare','Remove a random mod and add a guaranteed, often unique, mod.','Essence of Hysteria'],
+ ['essence','green','','Essence of the Body','Example','Adds maximum life.'],
+ ['essence','orange','','Essence of Abrasion','Example','Adds flat physical damage to weapons.'],
+ ['essence','ice','','Essences of Insulation, Thawing and Grounding','Example','Add a resistance: handy for fixing resistances while levelling.','Essence of Insulation']
+]);
+fill('omenCraft',[
+ ['omen','pink','','Omen of Whittling','Chaos Orb','Removes the lowest-level mod.'],
+ ['omen','pink','','Omen of Sinistral Erasure','Chaos Orb','Removes only a prefix.'],
+ ['omen','pink','','Omen of Dextral Erasure','Chaos Orb','Removes only a suffix.'],
+ ['omen','orange','','Omen of Sinistral Alchemy','Orb of Alchemy','Rolls the maximum number of prefixes.'],
+ ['omen','orange','','Omen of Dextral Alchemy','Orb of Alchemy','Rolls the maximum number of suffixes.'],
+ ['omen','gold','','Omen of Sinistral Coronation','Regal Orb','Adds only a prefix.'],
+ ['omen','gold','','Omen of Dextral Coronation','Regal Orb','Adds only a suffix.'],
+ ['omen','gold','','Omen of Homogenising Coronation','Regal Orb','Adds a mod matching a type already on the item.'],
+ ['omen','gold','','Omen of Greater Exaltation','Exalted Orb','Adds two random mods.'],
+ ['omen','gold','','Omen of Sinistral Exaltation','Exalted Orb','Adds only a prefix.'],
+ ['omen','gold','','Omen of Dextral Exaltation','Exalted Orb','Adds only a suffix.'],
+ ['omen','gold','','Omen of Homogenising Exaltation','Exalted Orb','Adds a mod matching a type already on the item.'],
+ ['omen','gold','','Omen of Catalysing Exaltation','Exalted Orb','Spends all Catalyst quality to raise the chance of that mod type.'],
+ ['omen','silver','','Omen of Greater Annulment','Annulment','Removes two mods.'],
+ ['omen','silver','','Omen of Sinistral Annulment','Annulment','Removes only a prefix.'],
+ ['omen','silver','','Omen of Dextral Annulment','Annulment','Removes only a suffix.'],
+ ['omen','gold','','Omen of the Blessed','Divine Orb','Rerolls only implicit mods.'],
+ ['omen','gold','','Omen of Sanctification','Divine Orb on a Rare','Sanctifies the item.'],
+ ['omen','teal','','Omen of Chance','Orb of Chance','The item won\u2019t be destroyed.'],
+ ['omen','teal','','Omen of the Ancients','Orb of Chance','Upgrades it to a random Unique of the same item class.'],
+ ['omen','red','','Omen of Corruption','Vaal Orb','Always changes the item.'],
+ ['omen','violet','','Omen of Sinistral Crystallisation','Alloy, Perfect or Corrupted Essence','Removes only a prefix.'],
+ ['omen','violet','','Omen of Dextral Crystallisation','Alloy, Perfect or Corrupted Essence','Removes only a suffix.']
+]);
+fill('omenDes',[
+ ['omen','bone','','Omen of Sinistral Necromancy','Desecration','Forces the desecrated mod to be a prefix.'],
+ ['omen','bone','','Omen of Dextral Necromancy','Desecration','Forces the desecrated mod to be a suffix.'],
+ ['omen','bone','','Omen of Abyssal Echoes','Well of Souls','Lets you reroll the three choices once.'],
+ ['omen','bone','','Omen of the Sovereign','Desecration','Steers the mods toward one Abyssal lord.'],
+ ['omen','bone','','Omen of the Liege','Desecration','Steers the mods toward one Abyssal lord.'],
+ ['omen','bone','','Omen of the Blackblooded','Desecration','Steers the mods toward one Abyssal lord.'],
+ ['omen','black','','Omen of Light','Annulment','Removes only desecrated mods: the way to clear a bad one.'],
+ ['omen','black','','Omen of Putrefaction','Desecration','Replaces every mod on the item. Only for a base you\u2019d reroll anyway.']
+]);
+fill('boneList',[
+ ['bone','bone','','Gnawed Jawbone','Weapon or quiver, up to item level 64','From campaign Abysses.'],
+ ['bone','bone','','Gnawed Rib','Armour, up to item level 64','From campaign Abysses.'],
+ ['bone','bone','','Gnawed Collarbone','Amulet, ring or belt, up to item level 64','From campaign Abysses.'],
+ ['bone','silver','','Preserved Jawbone','Weapon or quiver','Map Abysses, troves, Armouries and Arsenals.'],
+ ['bone','silver','','Preserved Rib','Armour','Map Abysses, troves, Armouries and Arsenals.'],
+ ['bone','silver','','Preserved Collarbone','Amulet, ring or belt','Map Abysses, troves, Armouries and Arsenals.'],
+ ['bone','gold','','Ancient Jawbone','Weapon or quiver','Mod level 40+. From Vessel of Kulemak kills.'],
+ ['bone','gold','','Ancient Rib','Armour','Mod level 40+. From Vessel of Kulemak kills.'],
+ ['bone','gold','','Ancient Collarbone','Amulet, ring or belt','Mod level 40+. From Vessel of Kulemak kills.'],
+ ['bone','teal','','Preserved Cranium','Rare jewel','Desecrates jewels.'],
+ ['bone','violet','','Preserved Vertebrae','Rare waystone','Desecrates waystones.'],
+ ['bone','pink','','Altered Collarbone','Amulet, ring or belt','Chance for otherworldly mods.']
+]);
+fill('catList',[
+ ['drop','red','','Flesh Catalyst','','Life mods.'],
+ ['drop','blue','','Neural Catalyst','','Mana mods.'],
+ ['drop','silver','','Carapace Catalyst','','Armour, Evasion and Energy Shield mods.'],
+ ['drop','teal','','Adaptive Catalyst','','Attribute mods.'],
+ ['drop','orange','',"Xoph's Catalyst",'','Fire mods.'],
+ ['drop','ice','',"Tul's Catalyst",'','Cold mods.'],
+ ['drop','gold','',"Esh's Catalyst",'','Lightning mods.'],
+ ['drop','brown','',"Uul-Netol's Catalyst",'','Physical mods.'],
+ ['drop','pink','',"Chayula's Catalyst",'','Chaos mods.'],
+ ['drop','red','','Reaver Catalyst','','Attack mods.'],
+ ['drop','violet','','Sibilant Catalyst','','Caster mods.'],
+ ['drop','green','','Skittering Catalyst','','Speed mods.'],
+ ['drop','black','','Necrotic Catalyst','','Minion mods.']
+]);
+fill('augList',[
+ ['rune','silver','','Runes','Weapons and armour','Flat bonuses that differ for weapons and armour. Legacy runes are now socket-bound, and 7 new ones were added in 1.0.','Iron Rune'],
+ ['core','violet','','Soul Cores','Trials of Chaos rewards','Like runes but with a wider range, such as Spirit or item rarity.','Soul Core of Tacati'],
+ ['rune','green','','Talismans','Dropped by Azmerian spirits','Another type of augment for sockets.',null],
+ ['core','gold','','Ancient Augments','Limit one per character','Abyssal eyes, Atziri\u2019s Temple soul cores and Ritual idols.',null],
+ ['orb','brown','Ex','Orb of Extraction','Equipment','Destroys the item and returns its augments, except socket-bound ones.']
+]);
+fill('vaalList',[
+ ['orb','red','V','Vaal Orb','Any item','Changes it unpredictably and corrupts it.'],
+ ['orb','red','Ac',"Architect's Orb",'Corrupted item','Modifies or destroys it.'],
+ ['shard','red','','Crystallised Corruption','Corrupted skill gem','Modifies or destroys it.'],
+ ['core','red','','Core Destabiliser','Soul Core','Modifies it, with a chance to destroy it.'],
+ ['orb','brown','Ai','Ancient Infuser','Tablet','Modifies and corrupts it.'],
+ ['orb','green','VC','Vaal Cultivation Orb','Uniques','Replaces up to two mods on a corrupted Vaal unique, or turns other uniques into corrupted ones.'],
+ ['orb','pink','Os',"Yaomac's Orb of Sacrifice",'Corrupted weapons and quivers','Upgrades a corruption enchantment and removes a random mod.'],
+ ['orb','pink','Os',"Kopec's Orb of Sacrifice",'Corrupted armour','Same, for armour.'],
+ ['orb','pink','Os',"Kamasa's Orb of Sacrifice",'Corrupted amulets, rings, belts','Same, for jewellery.'],
+ ['orb','pink','Os',"Yugul's Orb of Sacrifice",'Corrupted jewels','Same, for jewels.'],
+ ['tool','red','','Vaal Infusers','Armourer\u2019s, Blacksmith\u2019s, Arcanist\u2019s, Catalysing','Raise quality up to 10% past the maximum, with a chance to corrupt.',"Vaal Armourer's Infuser"]
+]);
+fill('otherList',[
+ ['drop','violet','','Liquid Emotions (Delirium)','Rare jewels','Diluted versions remove a random mod and add a guaranteed one. Ancient versions work on Time-Lost jewels. Distilled emotions anoint amulets with a passive notable.','Diluted Liquid Ire'],
+ ['nugget','orange','','Blazing Flux','Expedition','Converts a resistance mod to fire.'],
+ ['nugget','ice','','Chilling Flux','Expedition','Converts a resistance mod to cold.'],
+ ['nugget','gold','','Crackling Flux','Expedition','Converts a resistance mod to lightning.'],
+ ['nugget','violet','','Void Flux','Expedition','Converts a resistance mod to chaos.'],
+ ['nugget','teal','','Thaumaturgic Flux','Kalguuran skill gems','Raises the gem to a set level.'],
+ ['ingot','silver','','Runic Alloys','Rare','Remove a random mod and add a guaranteed one.','Runic Alloy'],
+ ['nugget','silver','','Verisium','Verisium Anvil','Spent to transform equipment.'],
+ ['orb','silver','','Salvage Bench','Any item','Breaks items down: socketed items give Artificer\u2019s Shards.',null],
+ ['ingot','brown','',"Forgemaster's Bench",'Three items','Renamed from the old Reforging Bench. Trades three items for one.',null]
+]);
+fill('forgeList',[
+ ['ingot','silver','','Crimson Iron','Weapon or quiver','Forgemark.'],
+ ['ingot','red','','Sanguine Iron','Weapon or quiver','Greater Forgemark: new mod is level 35+.'],
+ ['ingot','gold','','Sovereign Iron','Weapon or quiver','Perfect Forgemark: new mod is level 50+.'],
+ ['vial','brown','','Sanguar Resin','Weapon or quiver','Upgrading Forgemark: raises the chosen mod one tier. Was Crimson Copper.'],
+ ['hide','brown','','Scarlet Hide','Armour or belt','Forgemark.'],
+ ['hide','red','','Incurable Hide','Armour or belt','Greater Forgemark: 35+.'],
+ ['hide','gold','','Undying Hide','Armour or belt','Perfect Forgemark: 50+.'],
+ ['scroll','red','','Sanguar Thread','Armour or belt','Upgrading Forgemark. Was Crimson Leather.'],
+ ['nugget','orange','','Vermilion Gold','Amulet or ring','Forgemark.'],
+ ['nugget','gold','','Auric Gold','Amulet or ring','Greater Forgemark: 35+.'],
+ ['nugget','silver','','Eternal Gold','Amulet or ring','Perfect Forgemark: 50+.'],
+ ['drop','red','','Sanguar Oil','Amulet or ring','Upgrading Forgemark. Was Crimson Silver.'],
+ ['core','red','','Raw Bloodstone','Rare jewel','Forgemark.']
+]);
+fill('bloodList',[
+ ['vial','red','','Bloodvial of Komaki','Weapon','Bloodmark on a suffix.'],
+ ['vial','pink','','Bloodvial of Eldra','Armour','Bloodmark on a suffix.'],
+ ['vial','violet','','Bloodvial of Rithva','Amulet or ring','Bloodmark on a suffix.'],
+ ['vial','orange','','Bloodvial of Sevira','Amulet or belt','Bloodmark on a suffix.']
+]);
+
+const navEl=document.getElementById('nav'),navRO=new ResizeObserver(()=>{document.documentElement.style.scrollPaddingTop=(navEl.offsetHeight+12)+'px'});navRO.observe(navEl);
+for(const img of document.querySelectorAll('img.gi')){
+ const ok=()=>img.parentNode.classList.add('has');
+ if(img.complete&&img.naturalWidth)ok();
+ else{img.addEventListener('load',ok);img.addEventListener('error',()=>{const u=img.getAttribute('src'),w=u.replace(/%20/g,'_');if(w!==u&&!img.dataset.alt){img.dataset.alt=1;img.src=w}else img.remove()})}
+}
+}
+</script>
+</body>
+</html>
