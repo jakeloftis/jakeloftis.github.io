@@ -62,7 +62,7 @@ nav.scroll a:focus-visible{outline:2px solid var(--acc)}
 <h1>Path of Exile 2 crafting, step by step</h1>
 <p>The standard 1.0 craft builds a rare one safe step at a time: guaranteed mods first, random ones after, then locks and polish. Every resource used below is listed further down the page.</p>
 </div></header>
-<nav class="scroll" id="nav" aria-label="Sections"><a href="#standard">Standard craft</a><a href="#basics">Rarity basics</a><a href="#orbs">Core orbs</a><a href="#shards">Shards</a><a href="#quality">Quality and sockets</a><a href="#essences">Essences</a><a href="#omens">Omens</a><a href="#desecration">Desecration</a><a href="#catalysts">Catalysts</a><a href="#augments">Augments</a><a href="#vaal">Vaal and corruption</a><a href="#other">Other systems</a><a href="#league">League: Forgemarks</a><a href="https://jakiepoo.com/pathofexile2/bases/" target="_blank" rel="noopener">Item Bases</a></nav>
+<nav class="scroll" id="nav" aria-label="Sections"><a href="#standard">Standard craft</a><a href="#basics">Rarity basics</a><a href="#orbs">Core orbs</a><a href="#shards">Shards</a><a href="#quality">Quality and sockets</a><a href="#essences">Essences</a><a href="#omens">Omens</a><a href="#desecration">Desecration</a><a href="#catalysts">Catalysts</a><a href="#augments">Augments</a><a href="#vaal">Vaal and corruption</a><a href="#runeforging">Runeforging</a><a href="#other">Other systems</a><a href="#league">League: Forgemarks</a><a href="https://jakiepoo.com/pathofexile2/bases/" target="_blank" rel="noopener">Item Bases</a></nav>
 <section class="band" id="standard"><div class="wrap">
 <h2>Standard craft in eight steps</h2>
 <ol class="steps" id="steps"></ol>
@@ -72,6 +72,7 @@ nav.scroll a:focus-visible{outline:2px solid var(--acc)}
 .rar{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
 .rar div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
 .rar b{font-family:Cinzel,serif;font-size:20px;display:block}
+.note{font-size:14px;color:var(--mute);margin:16px 0 0}
 .rule{margin-top:16px;padding:14px 16px;border-left:4px solid var(--acc);background:var(--card);border-radius:0 10px 10px 0}
 </style>
 <section class="band" id="basics"><div class="wrap">
@@ -171,6 +172,16 @@ section:nth-of-type(even){background:var(--band)}
 <div class="list" id="vaalList"></div>
 </div></section>
 
+<section class="band" id="runeforging"><div class="wrap">
+<h2>Runeforging adds Runic Ward and upgrades old uniques</h2>
+<p class="lede">At Farrow’s Verisium Anvil you spend Verisium to change an item’s base. The item keeps every mod, socket and roll; only the base changes, and its name gains Runeforged or Runemastered.</p>
+<div class="flow"><div>Armour piece</div><em>→</em><div>Verisium Anvil + Verisium</div><em>→</em><div>Runeforged base with Runic Ward</div></div>
+<p class="rule"><b>Runic Ward</b> is a second health pool under your life. Hits take life first; once you’re at 1 life, damage drains Ward instead, and you die when it runs out. It recharges on its own and is separate from Energy Shield. <b>Item level 55 rule:</b> armour below level 55 gains Ward for free; at 55 and above it gives up some of its armour, evasion or Energy Shield in exchange.</p>
+<details class="sec"><summary>How it works</summary><p>Unlocks come from Farrow’s quests and count for your whole account: Act 1, rescue Farrow in Clearfell (armour runeforging); Act 2, Alloys; Act 3, a hidden chain through the Jungle Ruins and Infested Barrens to a cave (unique runeforging); Act 4, Ancient Runes.</p><p>Best slots: body armour first, since it has the biggest base values, then helmet. Gloves and boots give small amounts of Ward, and jewellery and belts can’t be runeforged at all.</p><p>Unique runeforging upgrades a low-level unique’s base so its damage or defences keep up later, and the anvil shows the cost of each recipe. It’s a one-shot change, so pick a unique you’ll keep using.</p></details>
+<div class="list" id="runeList"></div>
+<p class="note">Runeforging arrived in patch 0.5 (Runes of Aldur) and carries into 1.0, so exact recipe costs may differ from these examples.</p>
+</div></section>
+
 <section class="band" id="other"><div class="wrap">
 <h2>Other crafting systems</h2>
 <p class="lede">Fracturing, mirrors and the Expedition and Delirium materials.</p>
@@ -259,6 +270,7 @@ function pic(shape,col,glyph,item){
 }
 /* Longer explanations, opened by "How it works" on the card with this exact name */
 const MORE={
+ 'Medved\u2019s Crest of the Circle':['Unique runeforging has two tiers. A first recipe turns a unique into its Runeforged version; a second, pricier recipe turns that into the Runemastered version. For example, a Wooden Club unique (Brynhand\u2019s Mark) becomes Runeforged for 205 Verisium, then Runemastered for 460.','Each recipe uses up one crest. Crests stack to 10, so keep a few spare for the uniques you plan to upgrade.'],
  'Fracturing Orb':['It needs a Rare with at least four mods that can be fractured. Desecrated mods don\u2019t count. It picks one of them at random and locks it for good: no orb can remove or change it afterwards.','Use it only when you\u2019d be happy for any of those mods to be the locked one. An item with a fractured mod can\u2019t take Forgemarks, so fracture after reforging, never before.'],
  "Hinekora's Lock":['Use it on an item, then hover a currency over the item to see exactly what that currency would do. If you like the result, use the currency and you get what you saw. If not, don\u2019t use it.','Any change to the item uses the lock up. It\u2019s expensive, so save it for the step that matters most on a valuable item.'],
  'Perfect and Corrupted Essences':['Unlike lower essences, these go on a Rare. They remove a random mod and add the guaranteed one, so they\u2019re a repair tool for a finished item that\u2019s missing a key mod.','Activate Omen of Sinistral Crystallisation or Dextral Crystallisation first to make sure the mod removed is a prefix or a suffix, so a mod you want isn\u2019t the one that goes.'],
@@ -453,6 +465,14 @@ fill('vaalList',[
  ['orb','pink','Os',"Yugul's Orb of Sacrifice",'Corrupted jewels','Same, for jewels.'],
  ['tool','red','','Vaal Infusers','Armourer\u2019s, Blacksmith\u2019s, Arcanist\u2019s, Catalysing','Raise quality up to 10% past the maximum, with a chance to corrupt.',"Vaal Armourer's Infuser"]
 ]);
+fill('runeList',[
+ ['nugget','silver','','Verisium','Verisium Anvil','The metal every runeforge costs. Dropped by monsters raised by Remnants; bigger Remnants drop more.'],
+ ['nugget','gold','','Exceptional Verisium','Some unique recipes','A rarer metal a few high-end unique recipes ask for on top of normal Verisium.'],
+ ['core','green','','Medved\u2019s Crest of the Circle','Unique runeforging',"One crest is used per unique recipe, plus Verisium. Recipes cover weapons, armour and jewellery, at roughly 130 to 620 Verisium, more for higher-level bases.","Medved's Crest of the Circle"],
+ ['core','red','','Vorana\u2019s Crest of the Scythe','Unique runeforging','Another crest for unique recipes. The anvil shows which crest each recipe needs.',"Vorana's Crest of the Scythe"],
+ ['core','blue','','Uhtred\u2019s Crest of the Chalice','Unique runeforging','Another crest for unique recipes.',"Uhtred's Crest of the Chalice"],
+ ['core','gold','','Olroth\u2019s Crest of the Sun','Unique runeforging','Another crest for unique recipes.',"Olroth's Crest of the Sun"]
+]);
 fill('otherList',[
  ['drop','violet','','Liquid Emotions (Delirium)','Rare jewels','Diluted versions remove a random mod and add a guaranteed one. Ancient versions work on Time-Lost jewels. Distilled emotions anoint amulets with a passive notable.','Diluted Liquid Ire'],
  ['nugget','orange','','Blazing Flux','Expedition','Converts a resistance mod to fire.'],
@@ -461,7 +481,6 @@ fill('otherList',[
  ['nugget','violet','','Void Flux','Expedition','Converts a resistance mod to chaos.'],
  ['nugget','teal','','Thaumaturgic Flux','Kalguuran skill gems','Raises the gem to a set level.'],
  ['ingot','silver','','Runic Alloys','Rare','Remove a random mod and add a guaranteed one.','Runic Alloy'],
- ['nugget','silver','','Verisium','Verisium Anvil','Spent to transform equipment.'],
  ['orb','silver','','Salvage Bench','Any item','Breaks items down: socketed items give Artificer\u2019s Shards.',null],
  ['ingot','brown','',"Forgemaster's Bench",'Three items','Renamed from the old Reforging Bench. Trades three items for one.',null]
 ]);
