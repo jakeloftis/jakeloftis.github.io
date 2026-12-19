@@ -323,19 +323,23 @@ function render() {
 function renderBoard() {
   const st = computeStats(), { rows } = st, lead = rows[0];
   const anyResults = rows.some(r => r.w + r.l + r.t > 0);
-  const weekLead = [...rows].sort((a, b) => b.thisWeek.w - a.thisWeek.w || a.thisWeek.l - b.thisWeek.l)[0];
-  const hot = [...rows].filter(r => r.streak[0] === 'W').sort((a, b) => parseInt(b.streak.slice(1)) - parseInt(a.streak.slice(1)))[0];
+  // Everyone tied at the top shares the tile.
+  const wkBest = [...rows].sort((a, b) => b.thisWeek.w - a.thisWeek.w || a.thisWeek.l - b.thisWeek.l)[0];
+  const weekLeads = wkBest && wkBest.thisWeek.w ? rows.filter(r => r.thisWeek.w === wkBest.thisWeek.w && r.thisWeek.l === wkBest.thisWeek.l) : [];
+  const hotLen = Math.max(0, ...rows.filter(r => r.streak[0] === 'W').map(r => parseInt(r.streak.slice(1))));
+  const hots = hotLen ? rows.filter(r => r.streak === 'W' + hotLen) : [];
+  const names = (list) => { const n = list.map(r => esc(r.name)); return n.length > 1 ? n.slice(0, -1).join(', ') + ' & ' + n.at(-1) : n[0]; };
 
   let html = `<div class="tiles">
     <div class="tile lead"><div class="k">${anyResults && rows.filter(r => r.rank === 1).length > 1 ? 'Tied for the lead' : 'Leader'}</div>
-      <div class="v">${anyResults ? rows.filter(r => r.rank === 1).map(r => esc(r.name)).join(' & ') : '—'}</div>
+      <div class="v">${anyResults ? names(rows.filter(r => r.rank === 1)) : '—'}</div>
       <div class="s">${anyResults ? `${rec(lead.w, lead.l, lead.t)} · ${pct(lead.w, lead.l)}` : 'No games decided yet'}</div></div>
-    <div class="tile"><div class="k">Week ${st.curWeek} leader</div>
-      <div class="v">${weekLead && weekLead.thisWeek.w ? esc(weekLead.name) : '—'}</div>
-      <div class="s">${weekLead && weekLead.thisWeek.w ? rec(weekLead.thisWeek.w, weekLead.thisWeek.l, weekLead.thisWeek.t) : 'Waiting on results'}</div></div>
-    <div class="tile"><div class="k">Hottest streak</div>
-      <div class="v">${hot ? esc(hot.name) : '—'}</div>
-      <div class="s">${hot ? `${hot.streak.slice(1)} straight correct` : 'Nobody on a run'}</div></div>
+    <div class="tile"><div class="k">${weekLeads.length > 1 ? `Tied for week ${st.curWeek} lead` : `Week ${st.curWeek} leader`}</div>
+      <div class="v">${weekLeads.length ? names(weekLeads) : '—'}</div>
+      <div class="s">${weekLeads.length ? rec(wkBest.thisWeek.w, wkBest.thisWeek.l, wkBest.thisWeek.t) : 'Waiting on results'}</div></div>
+    <div class="tile"><div class="k">${hots.length > 1 ? 'Tied for hottest streak' : 'Hottest streak'}</div>
+      <div class="v">${hots.length ? names(hots) : '—'}</div>
+      <div class="s">${hots.length ? `${hotLen} straight correct` : 'Nobody on a run'}</div></div>
     <div class="tile"><div class="k">Games decided</div>
       <div class="v">${st.decided}</div>
       <div class="s">${st.liveGames ? `<span class="down">● ${st.liveGames} live now</span>` : 'None live right now'}</div></div>
@@ -387,7 +391,7 @@ function drawRace(el, st) {
   const step = Math.max(1, Math.ceil(Math.max(1, ...data.flat()) / 5));
   const maxY = Math.ceil(Math.max(1, ...data.flat()) / step) * step;   // top gridline always covers the leader
   const direct = series.length <= 4;
-  const VW = 760, VH = 260, m = { l: 34, r: direct ? 90 : 16, t: 12, b: 28 };
+  const VW = 760, VH = 260, m = { l: 34, r: direct ? 150 : 16, t: 12, b: 28 };
   const iw = VW - m.l - m.r, ih = VH - m.t - m.b;
   const x = i => m.l + (W.length === 1 ? iw / 2 : i * iw / (W.length - 1));
   const y = v => m.t + ih - v / maxY * ih;
@@ -400,12 +404,14 @@ function drawRace(el, st) {
     svg += `<polyline points="${pts}" style="fill:none;stroke:${r.color};stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>`;
     data[si].forEach((v, i) => { if (i) svg += `<circle cx="${x(i)}" cy="${y(v)}" r="4" style="fill:${r.color};stroke:var(--card);stroke-width:2"/>`; });
   });
-  if (direct) {   // end labels, nudged apart so they don't collide
-    const ends = series.map((r, si) => ({ r, yy: y(data[si].at(-1)) })).sort((a, b) => a.yy - b.yy);
+  if (direct) {   // end labels: players on the same total share one label, so a name never sits beside the wrong dot
+    const groups = {};
+    series.forEach((r, si) => (groups[data[si].at(-1)] ||= []).push(r.name));
+    const ends = Object.entries(groups).map(([v, names]) => ({ v: +v, names, yy: y(+v) })).sort((a, b) => a.yy - b.yy);
     for (let i = 1; i < ends.length; i++) ends[i].yy = Math.max(ends[i].yy, ends[i - 1].yy + 16);
     const over = ends.length ? ends.at(-1).yy - (m.t + ih) : 0;
     if (over > 0) ends.forEach(e => e.yy -= over);
-    ends.forEach(e => svg += `<text class="lbl" x="${x(W.length - 1) + 10}" y="${e.yy + 4}">${esc(e.r.name)}</text>`);
+    ends.forEach(e => svg += `<text class="lbl" x="${x(W.length - 1) + 10}" y="${e.yy + 4}">${esc(e.names.join(', '))} · ${e.v}</text>`);
   }
   svg += `<line class="xh" id="xh" y1="${m.t}" y2="${m.t + ih}" visibility="hidden"/>
           <rect id="hit" x="${m.l - 10}" y="0" width="${iw + 20}" height="${VH}" fill="transparent"/></svg>`;
