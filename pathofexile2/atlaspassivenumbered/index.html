@@ -74,6 +74,10 @@
   .stepb text{fill:#121110;font:700 78px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
   .stepb{pointer-events:none}
   body.nosteps .stepb{display:none}
+  .recb{display:inline-block;background:#ffd54a;color:#121110;font-weight:700;font-size:11px;border-radius:6px;padding:0 6px;margin-right:6px;vertical-align:1px}
+  li.rec{outline:1px solid rgba(255,213,74,.55);border-radius:6px}
+  .recwhy{margin-top:6px;font-size:12.5px;color:#e9d9a8}
+  .stepc{display:inline-block;background:#ffd54a;color:#121110;font-weight:700;font-size:11px;border-radius:999px;padding:1px 7px;margin-left:6px}
 </style>
 </head>
 <body>
@@ -182,6 +186,9 @@ for (const [id, k] of Object.entries(STEP)) {
   gS.appendChild(g);
 }
 
+// ---- recommended choice for each node with options: [option index or null, reason] ----
+const REC = {"breach|Shape the Chains": [2, "15% more breach monsters, no extra difficulty"], "breach|Breeding Program": [null, "No price data for wombgifts on poe.ninja; pick the fruit for the womb you upgrade"], "breach|Tear Open the Rift": [1, "Free; Major costs an extra Breachstone"], "ritual|Invigorated Sacrifices": [1, "10% more favours to choose from"], "delirium|Recurring Nightmares": [1, "Fog spreads to 4 more maps, so more Delirium overall"], "breach|Sole Purpose": [1, "More Ailith skills, which means more monsters"], "ritual|Traveller's Woe": [2, "With Spreading Darkness, Tainted rituals favour belts, so Mageblood or Headhunter"], "generic|Gift of the Cleansed": [1, "Extra boss mods and a chance at a Fracturing Orb"], "generic|Craftsman's Creed": [2, "More items from strongboxes, on Intelligence bases"], "generic|Water Mastery": [0, "Direct currency from chests"], "generic|Grass Mastery": [1, "Perfect Chaos and Exalted sell for ~800+ ex each"], "generic|Mountain Mastery": [2, "Rarity helps every drop, not one item type"], "generic|Overlord's Influence": [0, "A strongbox pays more than a shrine or spirit"], "generic|Fabled Showdown": [1, "Grants an additional reward from the boss"], "generic|Divined Blessing": [0, "The only option that adds rarity"], "generic|Unseen Rivers": [0, "Close call: all three give the same rarity; pick the spirit you see most"], "generic|History of the Ezomytes": [1, "Counts as Swamp, so your Chaos mastery applies"], "generic|On the Wind": [1, "Spirits stop vanishing before you reach them"], "generic|Sacred Sap": [0, "More Sacred Spirits"], "generic|History of the Precursors": [0, "One more tablet per map"], "generic|The Chosen Path": [4, "Fits the essence path"], "generic|Nemesis Rising": [2, "More rares per pack, and Mutating Monsters makes every rare worth more"], "generic|The Journey Ahead": [2, "15% rarity on everything"], "generic|Evolving Throngs": [1, "More monsters per magic pack, without making them harder"], "generic|History of the Faridun": [0, "Counts as Desert, so Desert Adept essences apply"], "generic|Corrupted Lattices": [1, "More essence monsters means more loot"], "generic|Crystalline Patterns": [5, "Greater Essence of Opulence is the priciest essence (~40 ex)"], "generic|History of the Vaal": [0, "Counts as Forest, so Lineage Gems apply"], "generic|Essence Dowsing": [7, "Greater Essence of Ruin (~6.5 ex) is the best of these at the common tier"], "generic|Blood on the Stones": [0, "Powerful bosses drop more"], "generic|Desert Mastery": [0, "Orb of Alchemy (~1.2 ex) is worth more than Regal Orb (~0.8 ex)"], "generic|Swamp Mastery": [1, "Chaos is about 10.6 Exalted vs 1 Exalted (poe.ninja, Dec 22)"], "generic|Forest Mastery": [1, "Lineage supports are some of the most valuable gems"], "generic|Overlord's Domain": [0, "Fits the essence path; essences sell steadily"], "generic|Well-equipped Opponents": [2, "Matches your build and common caster bases"], "generic|Heart of Corruption": [1, "Extra essence on corrupted essence monsters"], "generic|Legendary Duels": [2, "Unique belts, rings and amulets sell best"], "abyss|Lord of the Pit": [2, "20% chance of a whole extra Abyss"], "expedition|Calculated Investment": [2, "Item quantity per runic modifier"], "expedition|Expanding Territory": [1, "25% more Expedition encounters"], "expedition|Double or Nothing": [0, "More runic modifiers, which pay back in loot"], "abyss|Balance of Power": [2, "With Strange Aversions, Ulaman gets the currency chests"], "abyss|Vile Treasures": [2, "The most valuable of the three"], "expedition|Strategic Advantage": [0, "Faster expeditions"], "expedition|Cultivate the Sea": [4, "Ocean areas also get your Chaos mastery"], "incursion|Atziri's Assets": [3, "A chance at an extra Atziri unique"], "expedition|Steady Development": [0, "Remnants add rarity and logbooks"]};
+
 // ---- icons: each file loaded once, shared through one pattern per icon ----
 const defs = svg.querySelector("defs");
 const byIcon = {};
@@ -253,7 +260,9 @@ function showTip(id, x, y){
   const n = byId[id];
   let h = `<div class="tt">${STEP[id] ? `<b style="color:var(--pick)">Step ${STEP[id]} of ${STEPMAX[n.t]}</b> · ` : ""}${esc(TREES[n.t])} · ${TYPE[n.k]}${picks.has(id) ? " · <span style='color:var(--pick)'>picked</span>" : ""}</div><div class="tn">${esc(n.n)}</div>`;
   if (n.d) h += `<div>${esc(n.d)}</div>`;
-  if (n.o && n.o.length) h += "<ul>" + n.o.map(o => `<li><span style="color:var(--gold)">${esc(o[0])}:</span> ${esc(o[1])}</li>`).join("") + "</ul>";
+  const rc = REC[n.t + "|" + n.n];
+  if (n.o && n.o.length) h += "<ul>" + n.o.map((o,i) => `<li>${rc && rc[0] === i ? '<span class="recb">★ Pick</span>' : ""}<span style="color:var(--gold)">${esc(o[0])}:</span> ${esc(o[1])}</li>`).join("") + "</ul>";
+  if (rc) h += `<div class="recwhy">★ ${esc(rc[1])}</div>`;
   tip.innerHTML = h; tip.style.display = "block";
   const w = tip.offsetWidth, hh = tip.offsetHeight;
   tip.style.left = Math.min(x + 16, innerWidth - w - 8) + "px"; tip.style.top = Math.min(y + 16, innerHeight - hh - 8) + "px";
@@ -276,8 +285,10 @@ function renderList(){
     for (const e of rows) {
       const pc = e.ids.filter(id => picks.has(id)).length;
       const ch = state.opts[e.key];
-      h += `<div class="ent${pc ? " haspick" : ""}" id="${ekey(e.key)}" data-key="${esc(e.key)}"><div class="head"><span class="name">${hl(e.n, q)}</span><span class="type ${e.k}">${TYPE[e.k]}</span><span class="cnt">${e.ids.length > 1 ? `<b>${pc}</b> / ${e.ids.length} on tree` : (pc ? "<b>picked</b>" : "")}</span></div><div class="desc">${hl(e.d, q)}</div>`;
-      if (e.o.length) h += "<ul>" + e.o.map((o,i) => `<li data-opt="${i}" class="${ch === i ? "chosen" : ""}" title="Click to mark this as your choice"><span class="on">${hl(o[0], q)}:</span> ${hl(o[1], q)}</li>`).join("") + "</ul>";
+      h += `<div class="ent${pc ? " haspick" : ""}" id="${ekey(e.key)}" data-key="${esc(e.key)}"><div class="head"><span class="name">${hl(e.n, q)}</span>${(() => { const ss = e.ids.map(id => STEP[id]).filter(Boolean); return ss.length ? `<span class="stepc">Step ${ss.sort((a,b)=>a-b).join(", ")}</span>` : ""; })()}<span class="type ${e.k}">${TYPE[e.k]}</span><span class="cnt">${e.ids.length > 1 ? `<b>${pc}</b> / ${e.ids.length} on tree` : (pc ? "<b>picked</b>" : "")}</span></div><div class="desc">${hl(e.d, q)}</div>`;
+      const rc = REC[e.key];
+      if (e.o.length) h += "<ul>" + e.o.map((o,i) => `<li data-opt="${i}" class="${ch === i ? "chosen" : ""}${rc && rc[0] === i ? " rec" : ""}" title="Click to mark this as your choice">${rc && rc[0] === i ? '<span class="recb">★ Pick</span>' : ""}<span class="on">${hl(o[0], q)}:</span> ${hl(o[1], q)}</li>`).join("") + "</ul>";
+      if (rc) h += `<div class="recwhy">★ ${esc(rc[1])}</div>`;
       h += "</div>";
     }
   }
