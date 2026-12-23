@@ -84,12 +84,13 @@
 <header>
   <div class="row">
     <h1>Atlas Passives in Order</h1>
-    <input id="q" type="search" placeholder="Search nodes, e.g. waystone, rarity, essence…">
+    <input id="q" type="search" placeholder="Search nodes, e.g. waystone, rarity, essence, Step 12…">
     <span class="seg" title="What a click on the tree does">
       <button id="mPick" class="on">Click: pick + show text</button><button id="mView">Click: show text only</button>
     </span>
   </div>
   <div class="row" id="chips">
+    <span class="seg" title="Order of the list on the right"><button id="sStep" class="on">Sort: step</button><button id="sType">Sort: type</button></span>
     <span class="chip on" data-t="all">All trees</span>
     <span class="chip" data-t="generic">Main</span>
     <span class="chip" data-t="breach">Breach</span>
@@ -272,20 +273,27 @@ function hideTip(){ tip.style.display = "none"; }
 // ---- list ----
 const list = document.getElementById("list");
 const hl = (s, q) => { s = esc(s); if (!q) return s; const re = new RegExp("(" + q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "gi"); return s.replace(re, "<mark>$1</mark>"); };
-function matches(e, ql){ if (!ql) return true; return (e.n + " " + e.d + " " + e.o.map(o => o.join(" ")).join(" ")).toLowerCase().includes(ql); }
+const stepQuery = ql => { const m = /^#?\s*step\s*#?\s*(\d+)$/.exec(ql) || /^#(\d+)$/.exec(ql); return m ? +m[1] : null; };
+const entStep = e => { const ss = e.ids.map(id => STEP[id]).filter(Boolean); return ss.length ? Math.min(...ss) : 9999; };
+function matches(e, ql){ if (!ql) return true; const sq = stepQuery(ql); if (sq !== null) return e.ids.some(id => STEP[id] === sq); return (e.n + " " + e.d + " " + e.o.map(o => o.join(" ")).join(" ") + " " + e.ids.map(id => STEP[id] ? "step " + STEP[id] : "").join(" ")).toLowerCase().includes(ql); }
+function matchNode(n, ql){ const sq = stepQuery(ql); if (sq !== null) return STEP[n.id] === sq; return matches(entOf[n.id], ql); }
+let sortBy = "step";
 function renderList(){
   const q = document.getElementById("q").value.trim(), ql = q.toLowerCase();
   let h = "";
   for (const t of ORDER) {
     if (tree !== "all" && tree !== t) continue;
-    const rows = entries.filter(e => e.t === t && matches(e, ql));
+    let rows = entries.filter(e => e.t === t);
+    if (sortBy === "step") rows = rows.flatMap(e => e.ids.length > 1 ? e.ids.map(id => ({...e, ids:[id], split:true})) : [e]);
+    rows = rows.filter(e => matches(e, ql));
+    if (sortBy === "step") rows.sort((a,b) => entStep(a) - entStep(b) || a.n.localeCompare(b.n));
     if (!rows.length) continue;
     const tp = [...picks].filter(id => byId[id].t === t).length;
     h += `<h2>${TREES[t]} <span>${tp} picked · ${rows.length} entries</span></h2>`;
     for (const e of rows) {
       const pc = e.ids.filter(id => picks.has(id)).length;
       const ch = state.opts[e.key];
-      h += `<div class="ent${pc ? " haspick" : ""}" id="${ekey(e.key)}" data-key="${esc(e.key)}"><div class="head"><span class="name">${hl(e.n, q)}</span>${(() => { const ss = e.ids.map(id => STEP[id]).filter(Boolean); return ss.length ? `<span class="stepc">Step ${ss.sort((a,b)=>a-b).join(", ")}</span>` : ""; })()}<span class="type ${e.k}">${TYPE[e.k]}</span><span class="cnt">${e.ids.length > 1 ? `<b>${pc}</b> / ${e.ids.length} on tree` : (pc ? "<b>picked</b>" : "")}</span></div><div class="desc">${hl(e.d, q)}</div>`;
+      h += `<div class="ent${pc ? " haspick" : ""}" id="${ekey(e.key)}" data-key="${esc(e.key)}" data-ids="${e.ids.join(",")}"><div class="head"><span class="name">${hl(e.n, q)}</span>${(() => { const ss = e.ids.map(id => STEP[id]).filter(Boolean); return ss.length ? `<span class="stepc">Step ${ss.sort((a,b)=>a-b).join(", ")}</span>` : ""; })()}<span class="type ${e.k}">${TYPE[e.k]}</span><span class="cnt">${e.ids.length > 1 ? `<b>${pc}</b> / ${e.ids.length} on tree` : (pc ? "<b>picked</b>" : "")}</span></div><div class="desc">${hl(e.d, q)}</div>`;
       const rc = REC[e.key];
       if (e.o.length) h += "<ul>" + e.o.map((o,i) => `<li data-opt="${i}" class="${ch === i ? "chosen" : ""}${rc && rc[0] === i ? " rec" : ""}" title="Click to mark this as your choice">${rc && rc[0] === i ? '<span class="recb">★ Pick</span>' : ""}<span class="on">${hl(o[0], q)}:</span> ${hl(o[1], q)}</li>`).join("") + "</ul>";
       if (rc) h += `<div class="recwhy">★ ${esc(rc[1])}</div>`;
@@ -300,7 +308,7 @@ function renderMap(){
     const g = nodeEls[n.id];
     g.classList.toggle("picked", picks.has(n.id));
     const inTree = tree === "all" || tree === n.t;
-    const m = n.k !== "X" && ql && matches(entOf[n.id], ql);
+    const m = n.k !== "X" && ql && matchNode(n, ql);
     g.classList.toggle("dim", !inTree || (!!ql && !m && n.k !== "X"));
     g.classList.toggle("match", !!m);
   }
@@ -332,14 +340,18 @@ list.addEventListener("click", ev => {
   const e = entries.find(x => x.key === ent.dataset.key);
   const li = ev.target.closest("li[data-opt]");
   if (li) { const i = +li.dataset.opt; if (state.opts[e.key] === i) delete state.opts[e.key]; else state.opts[e.key] = i; save(); renderList(); return; }
-  centerOn(e.ids);
-  e.ids.forEach(id => { const g = nodeEls[id]; g.classList.remove("flash"); void g.getBBox(); g.classList.add("flash"); setTimeout(() => g.classList.remove("flash"), 2500); });
+  const rowIds = ent.dataset.ids ? ent.dataset.ids.split(",").map(x => byId[x] ? x : +x) : e.ids;
+  centerOn(rowIds);
+  rowIds.forEach(id => { const g = nodeEls[id]; g.classList.remove("flash"); void g.getBBox(); g.classList.add("flash"); setTimeout(() => g.classList.remove("flash"), 2500); });
 });
 
 // ---- controls ----
 function setTree(t, render = true){ tree = t; document.querySelectorAll("#chips .chip").forEach(c => c.classList.toggle("on", c.dataset.t === t)); if (render) renderAll(); }
 document.querySelectorAll("#chips .chip").forEach(c => c.onclick = () => { setTree(c.dataset.t); if (c.dataset.t !== "all") { const ids = DATA.nodes.filter(n => n.t === c.dataset.t).map(n => n.id); centerOn(ids); } else fit(); });
 document.getElementById("q").addEventListener("input", renderAll);
+const sStep = document.getElementById("sStep"), sType = document.getElementById("sType");
+sStep.onclick = () => { sortBy = "step"; sStep.classList.add("on"); sType.classList.remove("on"); renderList(); };
+sType.onclick = () => { sortBy = "type"; sType.classList.add("on"); sStep.classList.remove("on"); renderList(); };
 const mPick = document.getElementById("mPick"), mView = document.getElementById("mView");
 mPick.onclick = () => { mode = "pick"; mPick.classList.add("on"); mView.classList.remove("on"); };
 mView.onclick = () => { mode = "view"; mView.classList.add("on"); mPick.classList.remove("on"); };
