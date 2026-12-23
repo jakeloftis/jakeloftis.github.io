@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PoE2 campaign bonus checklist</title>
+<meta name="claude:search" content="A tick-off checklist of every permanent campaign bonus in Path of Exile 2 version 1.0, Acts 1 to 6. Each row names the zone, its level, what to do and the reward, with running totals for weapon set passive points, Spirit, resistances, life and mana. Pick-one rewards show a suggested choice for a Hardcore Warrior. Works like a quest log or leveling checklist.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2ede6,#16110f);--ink:light-dark(#1d1916,#efe7dc);--mut:light-dark(#6b6159,#a99d90);--card:light-dark(#fffdf9,#211a17);--line:light-dark(#ddd3c7,#3a2f2a);--red:light-dark(#8e1b1b,#b8302c);--redink:#fff4ee;--steel:light-dark(#22607c,#6bb7d6);--done:light-dark(#e9e2d8,#1b1613)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Cinzel,Georgia,serif;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--steel);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--red);color:var(--redink);padding:28px 16px 22px}
+.wrap{max-width:1240px;margin:0 auto}
+header h1{font-size:clamp(32px,5vw,50px);font-weight:800}
+header p{margin:8px 0 0;max-width:70ch;opacity:.92}
+.tot{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:20px}
+.tot div{background:rgba(0,0,0,.22);border-radius:10px;padding:10px 12px}
+.tot b{display:block;font-family:Cinzel,Georgia,serif;font-size:28px;line-height:1.1}
+.tot span{font-size:14px;opacity:.9}
+.bar{height:6px;background:rgba(255,255,255,.2);border-radius:3px;margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:#fff4ee;width:0}
+</style>
+<header>
+  <div class="wrap">
+    <h1>Every campaign bonus, Acts 1 to 6</h1>
+    <p>Path of Exile 2 version 1.0. Tick each reward as you get it. Your ticks are saved in this browser only.</p>
+    <div class="tot" id="tot"></div>
+  </div>
+</header>
+
+<style>
+.tools{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px}
+.tools .wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:44px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sp{flex:1}
+.lnk{display:flex;gap:6px;overflow-x:auto}
+.lnk a{color:var(--steel);font-weight:600;text-decoration:none;padding:10px 6px;white-space:nowrap}
+@media(max-width:900px){.tools{position:static}}
+</style>
+<nav class="tools" aria-label="Filters">
+  <div class="wrap">
+    <div id="kinds" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+    <span class="sp"></span>
+    <button class="chip" id="hide">Hide done</button>
+    <button class="chip" id="reset">Clear ticks</button>
+  </div>
+  <div class="wrap lnk" id="acts"></div>
+</nav>
+
+<style>
+main{padding:8px 16px 40px}
+section{margin-top:28px}
+section h2{font-size:30px;color:var(--red);display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+section h2 small{font:600 15px "Source Sans 3",system-ui,sans-serif;color:var(--mut)}
+ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+li{background:var(--card);border:1px solid var(--line);border-radius:12px}
+li label{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;padding:12px 14px;cursor:pointer;align-items:start}
+li input{width:24px;height:24px;margin:2px 0 0;accent-color:var(--red)}
+li .z{font-weight:700}
+li .z em{font-style:normal;font-weight:400;color:var(--mut)}
+li .how{color:var(--mut);margin-top:2px}
+li .rw{font-weight:700;text-align:right;white-space:nowrap}
+li .tag{display:block;font-size:13px;font-weight:600;color:var(--mut);text-align:right}
+li .pick{margin-top:8px;padding:8px 10px;border-left:3px solid var(--steel);background:light-dark(#eef5f8,#17242a);border-radius:0 8px 8px 0;font-size:15px}
+li .pick b{color:var(--steel)}
+li .warn{margin-top:8px;font-size:14px;color:var(--red);font-weight:600}
+li.done{background:var(--done)}
+li.done .z,li.done .rw{text-decoration:line-through;opacity:.6}
+body.hide li.done{display:none}
+@media(max-width:600px){li label{grid-template-columns:28px minmax(0,1fr)}li .rw{grid-column:2;text-align:left}li .tag{text-align:left;display:inline;margin-left:6px}}
+footer{padding:20px 16px 40px;color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
+footer a{color:var(--steel)}
+</style>
+<main><div class="wrap" id="list"></div></main>
+
+<footer><div class="wrap">
+  <p>Compiled on December 23, 2026 from these guides, which mostly agree: <a href="https://pathofexile2guide.com/permanent-bonuses/">pathofexile2guide.com</a>, <a href="https://outputlag.com/guides/path-of-exile-2-permanent-campaign-buffs-rewards-checklist/">outputlag.com</a>, <a href="https://overgear.com/guides/poe-2/act-6-walkthrough/">overgear.com</a> and <a href="https://www.gameclubz.com/poe-2-campaign-permanent-rewards/">gameclubz.com</a>. Rows marked "sources disagree" were not confirmed. Pick-one suggestions are for a Hardcore Warrior and are only suggestions.</p>
+</div></footer>
+
+<script>
+{
+const KINDS={pts:"Weapon set points",spirit:"Spirit",res:"Resistance",life:"Life and mana",pick:"Pick-one",unlock:"Unlock"};
+const ACTS=["Act 1","Act 2","Act 3","Act 4","Act 5","Act 6"];
+// id, act, zone, level, how, reward, kind, values, pick, warn
+const R=[
+["a1-beira",1,"Clearfell","2","Kill Beira of the Rotten Pack.","+10% Cold Resistance","res",{cold:10}],
+["a1-crowbell",1,"Hunting Grounds","10","Kill The Crowbell in its side arena, then use the Book of Specialisation.","+2 weapon set points","pts",{pts:2}],
+["a1-king",1,"Freythorn","11","Kill The King in the Mists, then right-click the Gembloom Skull.","+30 Spirit","spirit",{spirit:30}],
+["a1-lute",1,"Ogham Farmlands","12","Find Una's Lute and give it to Una in town.","+2 weapon set points","pts",{pts:2}],
+["a1-forge",1,"Ogham Village","13","Finding the Forge: bring Renly's tools back.","Salvage Bench","unlock",{}],
+["a1-candle",1,"Ogham Manor","15","Kill Candlemass, the Living Rite, then use Candlemass' Essence.","+20 maximum Life","life",{life:20}],
+["a2-kabala",2,"Keth","21","Kill Kabala, Constrictor Queen in her pit.","+2 weapon set points","pts",{pts:2}],
+["a2-relics",2,"Valley of the Titans","21","Ancient Vows: place the Kabala and Sun Clan relics on the altar.","+1 Charm Slot and a pick-one","pick",{charm:1},"30% more Charm Charges gained, or 30% more Charm Effect Duration. <b>Suggested: Charm Charges</b>, so your defensive charms fire more often."],
+["a2-mine",2,"Mawdun Mine","18","Free Risu.","Risu joins the caravan","unlock",{}],
+["a2-well",2,"The Well of Souls","22","Complete the Abyss crafting step.","Revealing Desecrated modifiers","unlock",{}],
+["a2-sekhemas",2,"Trial of the Sekhemas","22","Complete the trial.","First Ascendancy points","unlock",{asc:2},null,"Hardcore: the trial's Honour can run out. Go in with your resistances as high as you can get them."],
+["a2-letter",2,"Deshar","28","Tradition's Toll: loot the Final Letter from Fallen Dekhara and bring it to Shambrin.","+2 weapon set points","pts",{pts:2}],
+["a2-sisters",2,"The Spires of Deshar","30","Click the Sisters of Garukhan shrine, usually near the middle of the map.","+10% Lightning Resistance","res",{light:10},null,"Clicking it starts an ambush."],
+["a3-silverfist",3,"Jungle Ruins","34","Kill Mighty Silverfist.","+2 weapon set points","pts",{pts:2}],
+["a3-venom",3,"The Venom Crypts","35","The Slithering Dead: give the Corpse-snake Venom to Servi.","Pick-one","pick",{},"25% more Stun Threshold, 30% more Elemental Ailment Threshold, or 25% more Mana Regeneration Rate. <b>Suggested: Stun Threshold</b>. A melee Warrior gets stunned often, and a stun is a common Hardcore death."],
+["a3-blackjaw",3,"Jiquani's Machinarium","37","Kill Blackjaw, the Remnant, then use The Flame Core.","+10% Fire Resistance","res",{fire:10}],
+["a3-chaos",3,"The Temple of Chaos","38","Trial of Chaos. It needs an Inscribed Ultimatum.","Second Ascendancy points","unlock",{asc:2},null,"Hardcore: read every Ultimatum modifier before you accept it."],
+["a3-bog",3,"The Azak Bog","40","Kill Ignagduk, the Bog Witch, then use the Gemrot Skull.","+30 Spirit","spirit",{spirit:30}],
+["a3-hammer",3,"The Molten Vault","41","Give the hammer to Oswald.","Reforging Bench and an Artificer's Orb","unlock",{}],
+["a3-heart",3,"Aggorat","44","Blood Sacrifice: put a Sacrificial Heart and the Sacrificial Dagger on the altar.","+2 weapon set points","pts",{pts:2}],
+["a4-mists",4,"Journey's End","47","Dark Mists: kill Captain Hartlin, free Freya Hartlin, kill Omniphobia, Fear Manifest, then talk to Tujen for the Mist-shrouded Tome.","+2 weapon set points","pts",{pts:2}],
+["a4-yama",4,"Halls of the Dead","47","Kill Yama the White and give his Silver Coin to Navali for the Tattoo of Hinekora.","+2 weapon set points","pts",{pts:2}],
+["a4-tattoo-ngamahu",4,"Halls of the Dead","47","Ngamahu's test (Ancestral Tattoo).","+5% Fire Resistance or +5 Strength","pick",{fire:5},"<b>Suggested: Fire Resistance</b>, unless you are short of Strength for gear."],
+["a4-tattoo-tasalio",4,"Halls of the Dead","47","Tasalio's test (Ancestral Tattoo).","+5% Cold Resistance or +5 Intelligence","pick",{cold:5},"<b>Suggested: Cold Resistance</b>. Warriors rarely need Intelligence."],
+["a4-tattoo-tawhoa",4,"Halls of the Dead","47","Tawhoa's test (Ancestral Tattoo).","+5% Lightning Resistance or +5 Dexterity","pick",{light:5},"<b>Suggested: Lightning Resistance</b>, unless you are short of Dexterity."],
+["a4-navali",4,"Eye of Hinekora","46","Pay respects at Navali's body in the Silent Hall.","+5% maximum Mana","life",{mana:5}],
+["a4-fin",4,"Whakapanu Island","46","Kill the Great White One and give the Shark Fin to Kaimana.","Pick-one defence","pick",{},"Kaom's Lesson: 30% increased Armour, Evasion and Energy Shield. Rakiata's Lesson: 15% of Armour also applies to Elemental Damage, Deflection from Evasion and faster Energy Shield recharge. <b>Suggested: Rakiata's Lesson</b> for an Armour Warrior, since armour against elemental hits is a strong Hardcore layer."],
+["a4-prison",4,"Abandoned Prison","46","Use the Goddess of Justice statue. The key drops from Spined Necromancers.","Pick-one flask bonus","pick",{},"30% increased Life Recovery from Flasks, or the same for Mana. <b>Suggested: Life</b>. You can change it later at the statue."],
+["a4-kin",4,"Isle of Kin","46","Kill the Blind Beast in the Primal Arena.","+10% Lightning Resistance?","res",{},null,"Sources disagree: one guide lists +10% Lightning Resistance, others only a Blank Greater Rune. Check what you get."],
+["a5-cisterns",5,"The Cisterns","55","Restoring the Supply: destroy the Roach Nests on the Waterwheel, then drink the Mysterious Vial from Elwynian.","+5% maximum Life","life",{lifep:5}],
+["a5-thrax",5,"The Grand Arena","56","Dear Veronica: kill Thrax, then bring Veronica back to the Hideaway.","+2 weapon set points","pts",{pts:2}],
+["a5-blight",5,"Blighted Crypt","58","Destroy the Heart of the Blight, kill the Blighted Revulsion, then use the Gemcrust Skull.","+40 Spirit","spirit",{spirit:40}],
+["a5-armando",5,"Den of Pleasure","59","Pleasure and Pain: kill Armando, the Showman.","+2 weapon set points","pts",{pts:2}],
+["a6-oriana",6,"Oriana's Dream","63","Kill Oriana, the Fractured at the Church of the Fractured. The book can take about 30 seconds to drop.","+2 weapon set points","pts",{pts:2}],
+["a6-beast",6,"Nexus of Nightmare","64","Kill The Beast, check your bags, then talk to Doryani in the Ziggurat Refuge.","+2 weapon set points","pts",{pts:2}]
+];
+const KEY="poe2-campaign-hc-warrior-v1";
+let done={},hide=false,kind="all";
+try{const s=JSON.parse(localStorage.getItem(KEY)||"{}");done=s.done||{};hide=!!s.hide}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({done,hide}))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+
+$("kinds").innerHTML=[["all","All"],...Object.entries(KINDS)].map(([k,l])=>`<button class="chip${k===kind?" on":""}" data-k="${k}">${l}</button>`).join("");
+$("acts").innerHTML=ACTS.map((a,i)=>`<a href="#act-${i+1}">${a}</a>`).join("");
+
+function totals(){
+  const t={pts:0,spirit:0,fire:0,cold:0,light:0,life:0,lifep:0,mana:0,charm:0,asc:0};
+  const max={...t};
+  R.forEach(r=>{for(const[k,v]of Object.entries(r[7])){max[k]+=v;if(done[r[0]])t[k]+=v}});
+  const n=R.filter(r=>done[r[0]]).length;
+  const cell=(big,small,a,b)=>`<div><b>${big}</b><span>${small}</span><div class="bar"><i style="width:${b?Math.round(a/b*100):0}%"></i></div></div>`;
+  $("tot").innerHTML=[
+    cell(`${n} / ${R.length}`,"rewards ticked",n,R.length),
+    cell(`${t.pts} / ${max.pts}`,"weapon set points",t.pts,max.pts),
+    cell(`${t.spirit} / ${max.spirit}`,"Spirit",t.spirit,max.spirit),
+    cell(`${t.fire}/${t.cold}/${t.light}%`,`Fire / Cold / Lightning of ${max.fire}/${max.cold}/${max.light}%`,t.fire+t.cold+t.light,max.fire+max.cold+max.light),
+    cell(`+${t.life} · ${t.lifep}%`,`Life (of +${max.life} and ${max.lifep}%) · ${t.mana}% Mana`,t.life+t.lifep+t.mana,max.life+max.lifep+max.mana)
+  ].join("");
+}
+
+function render(){
+  document.body.classList.toggle("hide",hide);
+  $("hide").classList.toggle("on",hide);
+  $("list").innerHTML=ACTS.map((a,i)=>{
+    const rows=R.filter(r=>r[1]===i+1&&(kind==="all"||r[6]===kind));
+    if(!rows.length)return"";
+    const all=R.filter(r=>r[1]===i+1),d=all.filter(r=>done[r[0]]).length;
+    return `<section id="act-${i+1}"><h2>${a}<small>${d} of ${all.length} done</small></h2><ul>${rows.map(r=>`
+      <li class="${done[r[0]]?"done":""}"><label>
+        <input type="checkbox" id="c-${r[0]}" data-id="${r[0]}"${done[r[0]]?" checked":""}>
+        <div><div class="z">${esc(r[2])} <em>· area level ${esc(r[3])}</em></div><div class="how">${esc(r[4])}</div>${r[8]?`<div class="pick">${r[8]}</div>`:""}${r[9]?`<div class="warn">${esc(r[9])}</div>`:""}</div>
+        <div class="rw">${esc(r[5])}<span class="tag">${KINDS[r[6]]}</span></div>
+      </label></li>`).join("")}</ul></section>`;
+  }).join("");
+  totals();
+}
+
+$("list").addEventListener("change",e=>{const id=e.target.dataset.id;if(!id)return;if(e.target.checked)done[id]=1;else delete done[id];save();render()});
+$("kinds").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;kind=b.dataset.k;document.querySelectorAll("#kinds .chip").forEach(c=>c.classList.toggle("on",c===b));render()});
+$("hide").onclick=()=>{hide=!hide;save();render()};
+let armed=false;
+$("reset").onclick=()=>{const b=$("reset");if(!armed){armed=true;b.textContent="Tap again to clear";setTimeout(()=>{armed=false;b.textContent="Clear ticks"},3000);return}armed=false;b.textContent="Clear ticks";done={};save();render()};
+render();
+}
+</script>
+</body>
+</html>
